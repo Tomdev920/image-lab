@@ -106,6 +106,12 @@
   .trline{margin-top:10px;font-size:12.5px;line-height:1.65;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09)}
   .trline.bad{border-color:rgba(255,120,120,.55);background:rgba(255,80,80,.08)}
   .trline .dimtxt{opacity:.65}
+  .modes{display:flex;gap:6px;margin-bottom:10px}
+  .modebtn{flex:1;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+  .modebtn.on{background:rgba(122,110,255,.30);border-color:rgba(150,140,255,.6)}
+  .editrow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .editrow input[type=file]{font-size:12px;color:inherit;max-width:100%}
+  .editprev{max-width:88px;max-height:88px;border-radius:8px;border:1px solid rgba(255,255,255,.14)}
   .trline .trhead{margin-bottom:4px}
   .trline .tren{direction:ltr;text-align:left;font-weight:600;font-size:13px;line-height:1.5;color:#dfe6ff}
 </style>
@@ -135,6 +141,15 @@
 
     <div class="card">
       <h2>الوصف</h2>
+      <div class="modes">
+        <button class="modebtn on" id="m-gen" onclick="setMode('gen')">ولّد من وصف</button>
+        <button class="modebtn" id="m-edit" onclick="setMode('edit')">عدّل صورة</button>
+      </div>
+      <div class="editrow hide" id="editrow">
+        <input type="file" id="editfile" accept="image/*" onchange="pickEdit(this)">
+        <span class="small" id="editname"></span>
+        <img class="editprev hide" id="editprev" alt="">
+      </div>
       <textarea id="prompt" placeholder="اكتب اللي عايزه… مثلاً: قطة برتقالي قاعدة على شباك الصبح، إضاءة ناعمة"></textarea>
       <div class="chips" id="chips"></div>
       <div class="trline hide" id="trline"></div>
@@ -448,6 +463,123 @@ function handleNetErr(err){
 
 var FO = { list: [], i: 0, note: "", prompt: "" };
 
+var MODE = "gen";
+var editImg = null;
+
+function setMode(m){
+  MODE = m;
+  $("m-gen").classList.toggle("on", m === "gen");
+  $("m-edit").classList.toggle("on", m === "edit");
+  $("editrow").classList.toggle("hide", m !== "edit");
+  if (m === "edit"){
+    $("prompt").placeholder = "اكتب التغيير اللي عايزه… مثلاً: خليها بالليل ونور أزرق";
+  } else {
+    $("prompt").placeholder = "اكتب اللي عايزه… مثلاً: قطة برتقالي قاعدة على شباك الصبح، إضاءة ناعمة";
+  }
+  hideMsg();
+}
+
+function pickEdit(input){
+  var f = input.files && input.files[0];
+  if (!f) return;
+  var fr = new FileReader();
+  fr.onload = function(){
+    var im = new Image();
+    im.onload = function(){
+      var max = 1024;
+      var w = im.naturalWidth, h = im.naturalHeight;
+      var sc = Math.min(1, max / Math.max(w, h));
+      var cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(w * sc));
+      cv.height = Math.max(1, Math.round(h * sc));
+      cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+      editImg = cv.toDataURL("image/jpeg", 0.9);
+      $("editname").textContent = f.name + " · " + cv.width + "×" + cv.height;
+      var pv = $("editprev");
+      pv.src = editImg;
+      pv.classList.remove("hide");
+    };
+    im.src = fr.result;
+  };
+  fr.readAsDataURL(f);
+}
+
+function runKontextEdit(prompt){
+  var SPACE = "https://black-forest-labs-flux-1-kontext-dev.hf.space";
+  setBusy(true);
+  setQuota("تعديل صورة · ZeroGPU", 100, "var(--ok)");
+  var started = Date.now();
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, 240000);
+  var done = false;
+  function stop(){ if (!done){ done = true; clearTimeout(timer); setBusy(false); } }
+  function fail(msg, capacity){
+    stop();
+    var tail = capacity ? " الحصة دي لكل IP وبتخلص — استنى شوية أو جرّب من شبكة تانية." : "";
+    showMsg("err", "<b>Kontext مش قادر يعدّل الصورة</b> — " + escapeHtml(String(msg).slice(0, 220)) + tail);
+  }
+  function poll(id, tries){
+    if (tries > 45) return fail("خد أكتر من 4 دقايق", true);
+    fetch(SPACE + "/gradio_api/call/infer/" + id, { signal: ctrl.signal })
+      .then(function(r){ return r.text(); })
+      .then(function(t){
+        if (/event:\s*error/.test(t)){
+          var em = "error";
+          var m = t.match(/data:\s*(\{[^\n]*\})/);
+          if (m){ try { var ej = JSON.parse(m[1]); em = ej.error || ej.message || em; } catch(e){} }
+          return fail(em, true);
+        }
+        if (/event:\s*complete/.test(t)){
+          var lines = t.split("\n"), payload = null;
+          for (var i = 0; i < lines.length; i++){
+            if (lines[i].indexOf("data:") === 0){ try { payload = JSON.parse(lines[i].slice(5).trim()); } catch(e){} }
+          }
+          var url = null;
+          if (payload){
+            var arr = Array.isArray(payload) ? payload : [payload];
+            for (var k = 0; k < arr.length; k++){
+              var it = arr[k];
+              if (typeof it === "string" && /^https?:/.test(it)){ url = it; break; }
+              if (it && typeof it === "object" && it.url){ url = it.url; break; }
+            }
+          }
+          if (!url) return fail("الرد وصل من غير صورة", false);
+          var secs = ((Date.now() - started) / 1000).toFixed(1);
+          stop();
+          showImage(url, "—", secs, [
+            provLabel("FLUX.1 Kontext · Hugging Face") + " · تعديل صورة",
+            "الوقت: " + secs + " ثانية",
+            '<span class="small">اللينك مؤقت — نزّلها لو عايزها</span>'
+          ], null);
+          return;
+        }
+        setTimeout(function(){ poll(id, tries + 1); }, 2500);
+      }).catch(function(err){
+        if (err && err.name === "AbortError") return fail("خد أكتر من 4 دقايق", true);
+        fail(String(err && err.message ? err.message : err), true);
+      });
+  }
+  fetch(SPACE + "/gradio_api/call/infer", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ data: [ { path: null, url: editImg }, prompt, 0, true, 2.5, 28 ] }),
+    signal: ctrl.signal
+  }).then(function(res){
+    return res.text().then(function(t){ return { res: res, txt: t }; });
+  }).then(function(o){
+    var d = null;
+    try { d = JSON.parse(o.txt); } catch(e){}
+    if (!o.res.ok || !d || !d.event_id){
+      var msg = (d && (d.error || d.detail)) ? String(d.error || d.detail) : ("HTTP " + o.res.status);
+      return fail(msg, isCapacity(o.res.status, msg));
+    }
+    poll(d.event_id, 0);
+  }).catch(function(err){
+    if (err && err.name === "AbortError") return fail("خد أكتر من 4 دقايق", true);
+    fail(String(err && err.message ? err.message : err), true);
+  });
+}
+
 function buildChain(first){
   var order = ["agnes", "grexlabs", "nebula", "zimage", "pollinations", "ovh", "cloudflare", "aihorde"];
   var list = [first];
@@ -517,6 +649,14 @@ function generate(){
 }
 
 function dispatchPrompt(p, prompt){
+  if (MODE === "edit"){
+    if (!editImg){
+      setBusy(false);
+      showMsg("warn", "اختار صورة الأول من «عدّل صورة» فوق.");
+      return;
+    }
+    return runKontextEdit(prompt);
+  }
   FO.prompt = prompt;
   FO.list = buildChain(p);
   FO.i = 0;
