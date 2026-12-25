@@ -199,13 +199,18 @@
 
   <div class="card">
     <div class="note">
-      <b>إيه اللي شغّال فعلاً:</b> تلاتة، وكلهم متجربين بصورة حقيقية من الصفحة دي.
+      <b>إيه اللي شغّال فعلاً:</b> خمسة، وكلهم متجربين بصورة حقيقية من الصفحة دي.
       <span class="small">
         <b>Cloudflare</b> — أحسن جودة وأسرع (حوالي ثانيتين). المفتاح محفوظ في Worker على السيرفر،
         مش موجود في الصفحة ولا في الشبكة. تحب تولّد براحتك.
         <br>
         <b>Pollinations</b> — مجاني من غير مفتاح، بس <b>صورة كل 45 ثانية</b> لكل شبكة. لو ضغطت بدري
         هيقولك استنى كام ثانية بالظبط وبيعدّ معاك.
+        <br>
+        <b>GrexLabs</b> — من غير مفتاح ولا تسجيل، WebP 512×512 في حدود 15 ثانية، وسطر النتيجة بيقول
+        مين ولّد الصورة فعلاً من ورا السلسلة.
+        <br>
+        <b>Nebula</b> — من غير مفتاح، PNG 1024×1024، بياخد من 40 لـ 90 ثانية لأنه بيقف في طابور عندهم.
         <br>
         <b>OVH</b> — مجاني من غير مفتاح، بس <b>صورة واحدة لكل IP في السنة</b> والعداد بيتصفّر أول يناير.
         يعني أول ضغطة بتنجح واللي بعدها <code>429</code>.
@@ -611,10 +616,13 @@ function runNebula(p, prompt, started){
         setTimeout(function(){ pollJob(id, tries + 1); }, 4000);
       }).catch(function(err){ stop(); handleNetErr(err); });
   }
+  var form = new URLSearchParams();
+  form.set("prompt", prompt);
+  form.set("preset", "photo");
+  form.set("wait", "false");
   fetch(p.endpoint + "/generate", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ prompt: prompt, preset: "photo", wait: false }),
+    body: form,
     signal: ctrl.signal
   }).then(function(res){
     return res.text().then(function(t){ return { res: res, txt: t }; });
@@ -811,4 +819,3 @@ restore();
 </script>
 </body>
 </html>
-
