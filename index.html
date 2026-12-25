@@ -598,7 +598,7 @@ function provLabel(name){
 
 function isCapacity(status, text){
   if (status === 429 || status === 503 || status === 402) return true;
-  return /4006|\b429\b|\b503\b|allocation|rate.?limit|too many|quota|busy|overload|unavailable|capacity|exhaust|neuron/i.test(String(text || ""));
+  return /4006|\b429\b|\b503\b|allocation|rate.?limit|too many|quota|busy|overload|unavailable|capacity|exhaust|neuron|queue.?full|queue is full/i.test(String(text || ""));
 }
 
 function failOrNext(p, detail){
