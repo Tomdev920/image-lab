@@ -133,6 +133,7 @@
       <textarea id="prompt" placeholder="اكتب اللي عايزه… مثلاً: قطة برتقالي قاعدة على شباك الصبح، إضاءة ناعمة"></textarea>
       <div class="chips" id="chips"></div>
       <div class="row">
+        <select id="model" class="hide" title="الموديل"></select>
         <select id="size">
           <option value="1024x1024">1024 × 1024</option>
           <option value="768x768">768 × 768</option>
@@ -225,7 +226,15 @@ var PROVIDERS = [
   { id:"cloudflare", name:"Cloudflare Workers AI", kind:"api", live:true, mode:"worker",
     model:"@cf/black-forest-labs/flux-1-schnell",
     endpoint:"https://image-lab-api.tom-salawat.workers.dev/",
-    note:"أحسن جودة وأسرع — المفتاح محفوظ في Worker، مش في الصفحة" },
+    note:"6 موديلات، كلهم متجربين بصورة حقيقية — المفتاح محفوظ في Worker، مش في الصفحة",
+    models:[
+      { id:"@cf/black-forest-labs/flux-1-schnell", label:"FLUX.1 schnell — الأسرع (افتراضي)" },
+      { id:"@cf/black-forest-labs/flux-2-klein-4b", label:"FLUX.2 klein 4B" },
+      { id:"@cf/black-forest-labs/flux-2-klein-9b", label:"FLUX.2 klein 9B" },
+      { id:"@cf/black-forest-labs/flux-2-dev", label:"FLUX.2 dev — الأدق" },
+      { id:"@cf/leonardo/phoenix-1.0", label:"Leonardo Phoenix 1.0 — PNG" },
+      { id:"@cf/leonardo/lucid-origin", label:"Leonardo Lucid Origin — 1120×1120" }
+    ] },
   { id:"pollinations", name:"Pollinations", kind:"api", live:true, mode:"poll",
     model:"sana",
     endpoint:"https://image.pollinations.ai/prompt/",
@@ -298,6 +307,22 @@ function renderProvs(){
 function syncControls(){
   var p = byId(current);
   var sel = $("size");
+  var ms = $("model");
+  var list = (p && p.models) ? p.models : [];
+  if (list.length > 1){
+    ms.innerHTML = "";
+    list.forEach(function(m){
+      var o = document.createElement("option");
+      o.value = m.id;
+      o.textContent = m.label;
+      ms.appendChild(o);
+    });
+    ms.value = p.model;
+    ms.classList.remove("hide");
+  } else {
+    ms.classList.add("hide");
+    ms.innerHTML = "";
+  }
   if (p && (p.mode === "worker" || p.mode === "agnes")){
     sel.disabled = true;
     sel.value = "1024x1024";
@@ -406,43 +431,54 @@ function generate(){
   var size = $("size").value;
   var dims = size.split("x");
 
-  if (p.mode === "worker") return runWorker(p, prompt, started);
+  if (p.mode === "worker") return runWorker(p, prompt, started, $("model").value || p.model);
   if (p.mode === "agnes") return runAgnes(p, prompt, started);
   if (p.mode === "poll") return runPoll(p, prompt, dims, started);
   if (p.mode === "ovh") return runOvh(p, prompt, size, started);
 }
 
-function runWorker(p, prompt, started){
+function runWorker(p, prompt, started, model){
   setQuota("بلا حدود", 100, "var(--ok)");
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, 60000);
   fetch(p.endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ prompt: prompt })
+    body: JSON.stringify({ prompt: prompt, model: model }),
+    signal: ctrl.signal
   }).then(function(res){
     return res.text().then(function(t){ return { res: res, txt: t }; });
   }).then(function(o){
+    clearTimeout(timer);
     var secs = ((Date.now() - started) / 1000).toFixed(1);
-    if (!o.res.ok){
-      var msg = "الـ Worker رجّع خطأ " + o.res.status;
-      try {
-        var j = JSON.parse(o.txt);
-        if (j && j.error) msg += " — " + (typeof j.error === "string" ? j.error : (j.error.message || ""));
-      } catch(e){}
-      showMsg("err", escapeHtml(msg));
-      return;
-    }
     var d = null;
     try { d = JSON.parse(o.txt); } catch(e){}
+    if (!o.res.ok){
+      var code = d && d.error ? String(d.error) : ("HTTP " + o.res.status);
+      var detail = d && d.detail ? String(d.detail) : "";
+      var extra = "";
+      if (d && d.models && d.models.length){
+        extra = '<span class="small">الموديلات المتاحة: ' + escapeHtml(d.models.join(" · ")) + "</span>";
+      }
+      showMsg("err", "<b>" + escapeHtml(code) + (detail ? " — " + escapeHtml(detail) : "") +
+        "</b><span class=\"small\">الـ Worker رفض الطلب (" + o.res.status + "). مش بنبدّل موديل من غير ما تقول.</span>" + extra);
+      return;
+    }
     if (!d || !d.image){
       showMsg("err", "الرد وصل بس مفيهوش صورة. شكل الرد اتغيّر — محتاج نظرة.");
       return;
     }
-    showImage("data:" + (d.mime || "image/jpeg") + ";base64," + d.image, "1024x1024", secs, [
-      "الموديل: <b>" + (d.model || p.model) + "</b>",
-      "المقاس: 1024×1024",
+    showImage("data:" + (d.mime || "image/jpeg") + ";base64," + d.image, "—", secs, [
+      "الموديل: <b>" + escapeHtml(d.model || model) + "</b>",
       "الوقت: " + secs + " ثانية (السيرفر: " + (d.ms || "?") + " ms)"
     ], null);
-  }).catch(handleNetErr).then(function(){ setBusy(false); });
+  }).catch(function(err){
+    clearTimeout(timer);
+    if (err && err.name === "AbortError"){
+      showMsg("err", "<b>السيرفر خد أكتر من 60 ثانية.</b>" +
+        '<span class="small">مش معلّق عندك — جرّب موديل أسرع زي FLUX.1 schnell.</span>');
+    } else handleNetErr(err);
+  }).then(function(){ setBusy(false); });
 }
 
 function runAgnes(p, prompt, started){
@@ -602,7 +638,12 @@ function showImage(src, size, secs, bits, seed){
     }));
     localStorage.setItem("imagelab.prompt", $("prompt").value.trim());
   } catch(e){}
-  $("meta").innerHTML = bits.join(" · ");
+  $("meta").innerHTML = bits.join(" · ") + ' · <span id="dims">…</span>';
+  img.onload = function(){
+    var el = $("dims");
+    if (el) el.textContent = "المقاس: " + img.naturalWidth + "×" + img.naturalHeight;
+  };
+  if (img.complete && img.naturalWidth) img.onload();
   $("result").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
