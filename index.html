@@ -103,6 +103,9 @@
   .note code{background:#0a0e16;border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:11.5px;direction:ltr;display:inline-block}
   footer{text-align:center;font-size:11.5px;color:#5b6883;margin-top:22px}
   .hide{display:none!important}
+  .trline{margin-top:10px;font-size:12.5px;line-height:1.65;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09)}
+  .trline.bad{border-color:rgba(255,120,120,.55);background:rgba(255,80,80,.08)}
+  .trline .dimtxt{opacity:.65}
 </style>
 </head>
 <body>
@@ -132,6 +135,7 @@
       <h2>الوصف</h2>
       <textarea id="prompt" placeholder="اكتب اللي عايزه… مثلاً: قطة برتقالي قاعدة على شباك الصبح، إضاءة ناعمة"></textarea>
       <div class="chips" id="chips"></div>
+      <div class="trline hide" id="trline"></div>
       <div class="row">
         <select id="model" class="hide" title="الموديل"></select>
         <select id="size">
@@ -438,9 +442,30 @@ function generate(){
   }
   hideMsg();
   stopCooldown();
+  lastPrompt = prompt;
+
+  if (hasArabic(prompt)){
+    setBusy(true);
+    setQuota("بترجم الوصف للإنجليزي…", 100, "var(--ok)");
+    translateToEnglish(prompt, function(en, via, err){
+      setBusy(false);
+      if (!en){
+        showTrLine("الترجمة مشتغلتش (" + escapeHtml(String(err || "خطأ")) + ") — الوصف هيتبعت عربي زي ما هو، والنتيجة غالباً هتطلع كلام عشوائي.", true);
+        dispatchPrompt(p, prompt);
+        return;
+      }
+      showTrLine("الوصف اللي اتبعت فعلاً بالإنجليزي <span class=\"dimtxt\">(ترجمة " + escapeHtml(via) + ")</span>: <b dir=\"ltr\">" + escapeHtml(en) + "</b>");
+      dispatchPrompt(p, en);
+    });
+    return;
+  }
+  showTrLine(null);
+  dispatchPrompt(p, prompt);
+}
+
+function dispatchPrompt(p, prompt){
   setBusy(true);
   var started = Date.now();
-  lastPrompt = prompt;
   var size = $("size").value;
   var dims = size.split("x");
 
@@ -450,6 +475,47 @@ function generate(){
   if (p.mode === "ovh") return runOvh(p, prompt, size, started);
   if (p.mode === "grex") return runGrex(p, prompt, started);
   if (p.mode === "nebula") return runNebula(p, prompt, started);
+}
+
+function hasArabic(s){
+  return /[\u0600-\u06FF]/.test(s);
+}
+
+function showTrLine(html, bad){
+  var el = $("trline");
+  if (!el) return;
+  if (!html){ el.classList.add("hide"); el.innerHTML = ""; return; }
+  el.classList.remove("hide");
+  el.classList.toggle("bad", !!bad);
+  el.innerHTML = html;
+}
+
+function translateToEnglish(text, cb){
+  var q = encodeURIComponent(text.slice(0, 480));
+  fetch("https://api.mymemory.translated.net/get?q=" + q + "&langpair=ar|en")
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var t = d && d.responseData ? d.responseData.translatedText : null;
+      if (d && d.quotaFinished) return viaGoogle(text, cb, "MyMemory خلص حصته النهاردة");
+      if (!t || /MYMEMORY WARNING/i.test(t) || /QUERY LENGTH LIMIT/i.test(t)) return viaGoogle(text, cb, "MyMemory رفض الطلب");
+      cb(t, "MyMemory", null);
+    })
+    .catch(function(){ viaGoogle(text, cb, null); });
+}
+
+function viaGoogle(text, cb, why){
+  var q = encodeURIComponent(text.slice(0, 900));
+  fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl=en&dt=t&q=" + q)
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var out = "";
+      if (d && d[0] && d[0].length){
+        for (var i = 0; i < d[0].length; i++){ if (d[0][i] && d[0][i][0]) out += d[0][i][0]; }
+      }
+      if (!out) throw new Error("empty");
+      cb(out, "Google", null);
+    })
+    .catch(function(){ cb(null, null, why || "مفيش مترجم رد"); });
 }
 
 function runWorker(p, prompt, started, model){
