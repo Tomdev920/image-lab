@@ -179,16 +179,20 @@
 
   <div class="card">
     <div class="note">
-      <b>إيه اللي شغّال فعلاً:</b> OVH بس. مجاني، من غير حساب ولا مفتاح، والطلب طالع من المتصفح على طول
-      (السيرفر سامح بـ CORS مفتوح).
+      <b>إيه اللي شغّال فعلاً:</b> اتنين — <b>Cloudflare Workers AI</b> و<b>OVH</b>.
       <span class="small">
-        الحقيقة اللي لازم تعرفها: الحصة المجانية = <b>صورة واحدة لكل IP في السنة</b>، والعداد بيتصفّر أول يناير.
-        يعني أول ضغطة بتنجح، واللي بعدها بيرجع <code>429</code> لحد ما السنة تتغيّر أو تغيّر الشبكة (بيانات الموبايل مثلاً).
+        <b>Cloudflare</b> (المختار دلوقتي): شغّال على حسابك إنت، موديل FLUX.1 schnell، صورة ١٠٢٤×١٠٢٤ في حوالي ثانيتين.
+        مفيش مفتاح في الصفحة خالص — الصفحة بتكلّم Worker صغير على حسابك، والـ Worker هو اللي بيكلّم الموديل.
+        الحصة المجانية اليومية كبيرة، فتقدر تولّد براحتك.
+      </span>
+      <span class="small">
+        <b>OVH</b>: مجاني من غير حساب ولا مفتاح، بس حصته <b>صورة واحدة لكل IP في السنة</b> والعداد بيتصفّر أول يناير —
+        يعني أول ضغطة بتنجح واللي بعدها <code>429</code>.
       </span>
     </div>
   </div>
 
-  <footer>صفحة تجربة — كل صورة بتتولّد من المتصفح مباشرة، مفيش سيرفر في النص</footer>
+  <footer>صفحة تجربة — Cloudflare بيمر على Worker صغير على حسابك، وOVH من المتصفح مباشرة</footer>
 </div>
 
 <script>
@@ -199,9 +203,10 @@ var PROVIDERS = [
     model:"stable-diffusion-xl-base-v10",
     endpoint:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/images/generations",
     note:"مجاني من غير حساب ولا مفتاح — جُرّب فعلاً ورجّع صورة 1024×1024" },
-  { id:"cloudflare", name:"Cloudflare Workers AI", kind:"api", live:false,
-    model:"FLUX.1 schnell",
-    note:"محتاج حساب Cloudflare + مفتاح API" },
+  { id:"cloudflare", name:"Cloudflare Workers AI", kind:"api", live:true,
+    model:"@cf/black-forest-labs/flux-1-schnell",
+    endpoint:"https://image-lab-api.tom-salawat.workers.dev/",
+    note:"شغّال على حسابك — من غير مفتاح في الصفحة، ومن غير حد لكل IP" },
   { id:"agnes", name:"Agnes AI", kind:"api", live:false,
     model:"موديلات صور",
     note:"محتاج مفتاح — والتسجيل من مصر لسه مش متأكد منه" },
@@ -226,7 +231,7 @@ var SUGGEST = [
   "عربية قديمة واقفة في شارع مطر"
 ];
 
-var current = "ovh";
+var current = "cloudflare";
 var lastImage = null;
 var lastPrompt = "";
 
@@ -312,6 +317,10 @@ function readQuota(res){
     bar.style.width = pct + "%";
     bar.style.background = R > 0 ? "var(--ok)" : "var(--err)";
     txt.textContent = R + " من " + L + (R > 0 ? "" : " — خلصت");
+  } else if (current === "cloudflare"){
+    bar.style.width = "100%";
+    bar.style.background = "var(--ok)";
+    txt.textContent = "مجاني — حصة يومية على حسابك";
   } else {
     txt.textContent = "مش معروف لسه";
   }
@@ -334,10 +343,14 @@ function generate(){
   lastPrompt = prompt;
   var size = $("size").value;
 
+  var reqBody = (p.id === "cloudflare")
+    ? { prompt: prompt, steps: 4 }
+    : { model: p.model, prompt: prompt, n: 1, size: size };
+
   fetch(p.endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: p.model, prompt: prompt, n: 1, size: size })
+    body: JSON.stringify(reqBody)
   }).then(function(res){
     var q = readQuota(res);
     return res.text().then(function(txt){
@@ -347,7 +360,7 @@ function generate(){
     var res = out.res, txt = out.txt, q = out.q;
     var secs = ((Date.now() - started)/1000).toFixed(1);
 
-    if (res.status === 429){
+    if (res.status === 429 && p.id === "ovh"){
       var wait = q.retry !== null ? q.retry : q.reset;
       showMsg("err",
         "<b>الحصة المجانية خلصت على الشبكة اللي إنت عليها.</b>" +
@@ -365,6 +378,23 @@ function generate(){
 
     var data = null;
     try { data = JSON.parse(txt); } catch(e){}
+
+    if (p.id === "cloudflare"){
+      if (data && data.error){
+        var why = data.error === "model_failed" ? "الموديل رفض الطلب" : data.error;
+        showMsg("err", "<b>Cloudflare رجّع خطأ.</b>" +
+          '<span class="small">' + escapeHtml(String(why)) + (data.detail ? " — " + escapeHtml(String(data.detail).slice(0,200)) : "") + "</span>" +
+          '<span class="small">جرّب تاني بعد شوية، ولو فضل كده قولّي.</span>');
+        return;
+      }
+      if (data && data.image){
+        showImage("data:image/jpeg;base64," + data.image, prompt, "1024×1024", secs, res, p.model, "jpg");
+        return;
+      }
+      showMsg("err", "الرد وصل بس مفيهوش صورة. شكل الرد اتغيّر — محتاج نظرة.");
+      return;
+    }
+
     var b64 = data && data.data && data.data[0] && data.data[0].b64_json;
     if (!b64){
       var url = data && data.data && data.data[0] && data.data[0].url;
@@ -386,11 +416,11 @@ function generate(){
   });
 }
 
-function showImage(src, prompt, size, secs, res){
+function showImage(src, prompt, size, secs, res, modelLabel, ext){
   var img = $("shot");
   img.src = src;
   $("dl").href = src;
-  $("dl").download = "image-" + Date.now() + ".png";
+  $("dl").download = "image-" + Date.now() + "." + (ext || "png");
   $("result").classList.add("on");
   lastImage = src;
   try {
@@ -398,7 +428,7 @@ function showImage(src, prompt, size, secs, res){
     localStorage.setItem("imagelab.prompt", prompt);
   } catch(e){}
 
-  var bits = ["الموديل: <b>stable-diffusion-xl-base-v10</b>", "المقاس: " + size, "الوقت: " + secs + " ثانية"];
+  var bits = ["الموديل: <b>" + escapeHtml(modelLabel || "stable-diffusion-xl-base-v10") + "</b>", "المقاس: " + size, "الوقت: " + secs + " ثانية"];
   if (res && res.headers.get("x-kong-request-id")) bits.push("request: " + res.headers.get("x-kong-request-id"));
   $("meta").innerHTML = bits.join(" · ");
   $("result").scrollIntoView({ behavior:"smooth", block:"start" });
