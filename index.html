@@ -751,8 +751,10 @@ function fmtWait(sec){
 
 function showImage(src, size, secs, bits, seed){
   var img = $("shot");
+  img.referrerPolicy = "no-referrer";
   img.src = src;
   $("dl").href = src;
+  $("dl").referrerPolicy = "no-referrer";
   $("dl").download = "image-" + Date.now() + ".jpg";
   $("result").classList.add("on");
   lastImage = src;
