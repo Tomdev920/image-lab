@@ -239,6 +239,14 @@ var PROVIDERS = [
     model:"sana",
     endpoint:"https://image.pollinations.ai/prompt/",
     note:"مجاني من غير مفتاح — صورة كل 45 ثانية لكل شبكة" },
+  { id:"grexlabs", name:"GrexLabs", kind:"api", live:true, mode:"grex",
+    model:"auto (fallback chain)",
+    endpoint:"https://www.grexlabs.in/api/v1/images/generations",
+    note:"مجاني من غير مفتاح ولا تسجيل — بيولّد WebP 512×512. الحد المكتوب على موقعهم 100 صورة في اليوم لكل IP" },
+  { id:"nebula", name:"Nebula", kind:"api", live:true, mode:"nebula",
+    model:"RealVisXL · preset photo",
+    endpoint:"https://nebula.thetempleofdoom.com/api/v1",
+    note:"مجاني من غير مفتاح — PNG 1024×1024، بياخد 30–60 ثانية. الحد المكتوب 120 صورة في اليوم" },
   { id:"ovh", name:"OVHcloud Kepler", kind:"api", live:true, mode:"ovh",
     model:"stable-diffusion-xl-base-v10",
     endpoint:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/images/generations",
@@ -323,7 +331,7 @@ function syncControls(){
     ms.classList.add("hide");
     ms.innerHTML = "";
   }
-  if (p && (p.mode === "worker" || p.mode === "agnes")){
+  if (p && (p.mode === "worker" || p.mode === "agnes" || p.mode === "grex" || p.mode === "nebula")){
     sel.disabled = true;
     sel.value = "1024x1024";
   } else {
@@ -435,6 +443,8 @@ function generate(){
   if (p.mode === "agnes") return runAgnes(p, prompt, started);
   if (p.mode === "poll") return runPoll(p, prompt, dims, started);
   if (p.mode === "ovh") return runOvh(p, prompt, size, started);
+  if (p.mode === "grex") return runGrex(p, prompt, started);
+  if (p.mode === "nebula") return runNebula(p, prompt, started);
 }
 
 function runWorker(p, prompt, started, model){
@@ -522,6 +532,114 @@ function runAgnes(p, prompt, started){
         '<span class="small">مش معلّق عندك — السيرفر بطيء. جرّب تاني.</span>');
     } else handleNetErr(err);
   }).then(function(){ setBusy(false); });
+}
+
+function runGrex(p, prompt, started){
+  setQuota("حد مكتوب: 100 صورة/يوم لكل IP", 100, "var(--ok)");
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, 90000);
+  fetch(p.endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt: prompt, n: 1, size: "1024x1024", response_format: "b64_json" }),
+    signal: ctrl.signal
+  }).then(function(res){
+    return res.text().then(function(t){ return { res: res, txt: t }; });
+  }).then(function(o){
+    clearTimeout(timer);
+    var secs = ((Date.now() - started) / 1000).toFixed(1);
+    var d = null;
+    try { d = JSON.parse(o.txt); } catch(e){}
+    if (!o.res.ok){
+      var m = "HTTP " + o.res.status;
+      if (d && d.error){
+        m = (typeof d.error === "string") ? d.error : (d.error.message || d.error.code || m);
+      }
+      showMsg("err", "<b>GrexLabs رجّع خطأ " + o.res.status + "</b> — " + escapeHtml(String(m)) +
+        '<span class="small">مفيش تبديل تلقائي — ده رد السيرفر نفسه.</span>');
+      return;
+    }
+    var item = d && d.data && d.data[0];
+    if (!item || !item.b64_json){
+      showMsg("err", "الرد وصل بس مفيهوش صورة. شكل الرد اتغيّر — محتاج نظرة.");
+      return;
+    }
+    showImage("data:image/webp;base64," + item.b64_json, "512×512", secs, [
+      "المزوّد: <b>GrexLabs</b>" + (d.provider ? " · ولّد فعلاً: <b>" + escapeHtml(String(d.provider)) + "</b>" : ""),
+      "الوقت: " + secs + " ثانية"
+    ], null);
+  }).catch(function(err){
+    clearTimeout(timer);
+    if (err && err.name === "AbortError"){
+      showMsg("err", "<b>GrexLabs خد أكتر من 90 ثانية.</b>");
+    } else handleNetErr(err);
+  }).then(function(){ setBusy(false); });
+}
+
+function runNebula(p, prompt, started){
+  setQuota("حد مكتوب: 120 صورة/يوم · 6 في الدقيقة", 100, "var(--ok)");
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, 180000);
+  var done = false;
+  function stop(){ if (!done){ done = true; clearTimeout(timer); setBusy(false); } }
+  function pollJob(id, tries){
+    if (tries > 30){
+      stop();
+      showMsg("err", "<b>Nebula خدت أكتر من 3 دقايق.</b><span class=\"small\">الطابور عندهم واقف — جرّب تاني بعد شوية.</span>");
+      return;
+    }
+    fetch(p.endpoint + "/jobs/" + id + "?wait=25", { signal: ctrl.signal })
+      .then(function(r){ return r.text(); })
+      .then(function(t){
+        var d = null;
+        try { d = JSON.parse(t); } catch(e){}
+        if (d && d.status === "done" && d.image_url){
+          var secs = ((Date.now() - started) / 1000).toFixed(1);
+          stop();
+          showImage(d.image_url, (d.width || "?") + "×" + (d.height || "?"), secs, [
+            "المزوّد: <b>Nebula</b> · preset: <b>photo</b>",
+            "الوقت الكلي: " + secs + " ثانية"
+          ], (typeof d.seed === "number") ? d.seed : null);
+          return;
+        }
+        if (d && d.status === "failed"){
+          stop();
+          var em = d.error ? (d.error.message || d.error.code || "failed") : "failed";
+          showMsg("err", "<b>Nebula رفضت الطلب</b> — " + escapeHtml(String(em)));
+          return;
+        }
+        setTimeout(function(){ pollJob(id, tries + 1); }, 4000);
+      }).catch(function(err){ stop(); handleNetErr(err); });
+  }
+  fetch(p.endpoint + "/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt: prompt, preset: "photo", wait: false }),
+    signal: ctrl.signal
+  }).then(function(res){
+    return res.text().then(function(t){ return { res: res, txt: t }; });
+  }).then(function(o){
+    var d = null;
+    try { d = JSON.parse(o.txt); } catch(e){}
+    if (!o.res.ok){
+      stop();
+      var m = "HTTP " + o.res.status;
+      if (d && d.error){ m = d.error.message || d.error.code || m; }
+      showMsg("err", "<b>Nebula رجّع " + o.res.status + "</b> — " + escapeHtml(String(m)));
+      return;
+    }
+    if (!d || !d.job_id){
+      stop();
+      showMsg("err", "الرد وصل بس مفيهوش رقم شغل (job_id) — شكل الرد اتغيّر.");
+      return;
+    }
+    pollJob(d.job_id, 0);
+  }).catch(function(err){
+    stop();
+    if (err && err.name === "AbortError"){
+      showMsg("err", "<b>Nebula خد أكتر من 3 دقايق.</b>");
+    } else handleNetErr(err);
+  });
 }
 
 function runPoll(p, prompt, dims, started){
@@ -693,3 +811,4 @@ restore();
 </script>
 </body>
 </html>
+
