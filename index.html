@@ -262,10 +262,10 @@ var PROVIDERS = [
     model:"stable-diffusion-xl-base-v10",
     endpoint:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/images/generations",
     note:"مجاني من غير مفتاح — صورة واحدة لكل IP في السنة" },
-  { id:"agnes", name:"Agnes AI", kind:"api", live:true, mode:"agnes", state:"limited",
+  { id:"agnes", name:"Agnes AI", kind:"api", live:true, mode:"agnes",
     model:"agnes-image-2.5-flash",
     endpoint:"https://image-lab-api.tom-salawat.workers.dev/",
-    note:"من نفس الـ Worker — مقاس 1K لحد 4K ونِسَب لحد 21:9، حوالي 10 ثواني. Agnes نفسها بترفض الطلبات دلوقتي (429)" },
+    note:"من نفس الـ Worker — مقاس 1K لحد 4K ونِسَب لحد 21:9، حوالي 10 ثواني. مجاني دلوقتي في فترة التجربة (1K ≈ 20 صورة في الدقيقة)" },
   { id:"zhipu", name:"Zhipu BigModel", kind:"api", live:false, mode:"none",
     model:"cogview-3-flash",
     note:"منصة صينية — غالباً هتطلب رقم صيني" },
@@ -432,6 +432,43 @@ function handleNetErr(err){
   }
 }
 
+var FO = { list: [], i: 0, note: "", prompt: "" };
+
+function buildChain(first){
+  var order = ["agnes", "grexlabs", "nebula", "pollinations", "ovh", "cloudflare"];
+  var list = [first];
+  for (var i = 0; i < order.length; i++){
+    if (order[i] === first.id) continue;
+    var q = byId(order[i]);
+    if (q && q.live) list.push(q);
+  }
+  return list;
+}
+
+function provLabel(name){
+  return "المزوّد: <b>" + escapeHtml(name) + "</b>" +
+    (FO.note ? ' <span style="opacity:.7">(' + escapeHtml(FO.note) + ")</span>" : "");
+}
+
+function isCapacity(status, text){
+  if (status === 429 || status === 503 || status === 402) return true;
+  return /4006|allocation|rate.?limit|too many|quota|busy|overload|unavailable|capacity|exhaust|neuron/i.test(String(text || ""));
+}
+
+function failOrNext(p, detail){
+  if (FO.i + 1 < FO.list.length){
+    var next = FO.list[FO.i + 1];
+    FO.i++;
+    FO.note = (FO.note ? FO.note + " · " : "") + p.name + " مش قادر دلوقتي";
+    setQuota("بجرّب " + next.name + "…", 100, "var(--warn)");
+    showMsg("warn", "<b>" + escapeHtml(p.name) + " مش قادر دلوقتي</b> — " + escapeHtml(String(detail).slice(0, 180)) +
+      '<span class="small">بجرّب <b>' + escapeHtml(next.name) + "</b> تلقائياً، والصورة هتتكتب باسم اللي عملها فعلاً.</span>");
+    setTimeout(runCurrent, 700);
+    return true;
+  }
+  return false;
+}
+
 function generate(){
   var p = byId(current);
   if (!p || !p.live) return;
@@ -466,6 +503,16 @@ function generate(){
 }
 
 function dispatchPrompt(p, prompt){
+  FO.prompt = prompt;
+  FO.list = buildChain(p);
+  FO.i = 0;
+  FO.note = "";
+  runCurrent();
+}
+
+function runCurrent(){
+  var p = FO.list[FO.i];
+  var prompt = FO.prompt;
   setBusy(true);
   var started = Date.now();
   var size = $("size").value;
@@ -539,6 +586,7 @@ function runWorker(p, prompt, started, model){
     if (!o.res.ok){
       var code = d && d.error ? String(d.error) : ("HTTP " + o.res.status);
       var detail = d && d.detail ? String(d.detail) : "";
+      if (isCapacity(o.res.status, code + " " + detail) && failOrNext(p, code + (detail ? " — " + detail : ""))) return;
       var extra = "";
       if (d && d.models && d.models.length){
         extra = '<span class="small">الموديلات المتاحة: ' + escapeHtml(d.models.join(" · ")) + "</span>";
@@ -552,7 +600,7 @@ function runWorker(p, prompt, started, model){
       return;
     }
     showImage("data:" + (d.mime || "image/jpeg") + ";base64," + d.image, "—", secs, [
-      "الموديل: <b>" + escapeHtml(d.model || model) + "</b>",
+      provLabel("Cloudflare Workers AI") + " · الموديل: <b>" + escapeHtml(d.model || model) + "</b>",
       "الوقت: " + secs + " ثانية (السيرفر: " + (d.ms || "?") + " ms)"
     ], null);
   }).catch(function(err){
@@ -583,6 +631,7 @@ function runAgnes(p, prompt, started){
     try { d = JSON.parse(o.txt); } catch(e){}
     if (!o.res.ok){
       var detail = (d && (d.detail || d.error)) ? String(d.detail || d.error) : ("HTTP " + o.res.status);
+      if (isCapacity(o.res.status, detail) && failOrNext(p, "Agnes — " + detail)) return;
       var hint = "";
       if (detail.indexOf("429") >= 0) hint = '<span class="small">ده مش عيب في الصفحة — Agnes نفسها رافضة الطلبات دلوقتي. جرّب تاني بعد شوية.</span>';
       else if (detail.indexOf("agnes_key_missing") >= 0) hint = '<span class="small">المفتاح مش متظبط في الـ Worker.</span>';
@@ -594,7 +643,7 @@ function runAgnes(p, prompt, started){
       return;
     }
     showImage("data:" + (d.mime || "image/png") + ";base64," + d.image, size + " " + ratio, secs, [
-      "الموديل: <b>" + (d.model || p.model) + "</b>",
+      provLabel("Agnes AI") + " · الموديل: <b>" + (d.model || p.model) + "</b>",
       "المقاس: " + size + " · النسبة: " + ratio,
       "الوقت: " + secs + " ثانية"
     ], null);
@@ -628,8 +677,9 @@ function runGrex(p, prompt, started){
       if (d && d.error){
         m = (typeof d.error === "string") ? d.error : (d.error.message || d.error.code || m);
       }
+      if (isCapacity(o.res.status, m) && failOrNext(p, "GrexLabs — " + m)) return;
       showMsg("err", "<b>GrexLabs رجّع خطأ " + o.res.status + "</b> — " + escapeHtml(String(m)) +
-        '<span class="small">مفيش تبديل تلقائي — ده رد السيرفر نفسه.</span>');
+        '<span class="small">ده رد السيرفر نفسه، ومفيش مزوّد تاني قدر ياخد الطلب.</span>');
       return;
     }
     var item = d && d.data && d.data[0];
@@ -638,7 +688,7 @@ function runGrex(p, prompt, started){
       return;
     }
     showImage("data:image/webp;base64," + item.b64_json, "512×512", secs, [
-      "المزوّد: <b>GrexLabs</b>" + (d.provider ? " · ولّد فعلاً: <b>" + escapeHtml(String(d.provider)) + "</b>" : ""),
+      provLabel("GrexLabs") + (d.provider ? " · ولّد فعلاً: <b>" + escapeHtml(String(d.provider)) + "</b>" : ""),
       "الوقت: " + secs + " ثانية"
     ], null);
   }).catch(function(err){
@@ -670,7 +720,7 @@ function runNebula(p, prompt, started){
           var secs = ((Date.now() - started) / 1000).toFixed(1);
           stop();
           showImage(d.image_url, (d.width || "?") + "×" + (d.height || "?"), secs, [
-            "المزوّد: <b>Nebula</b> · preset: <b>photo</b>",
+            provLabel("Nebula") + " · preset: <b>photo</b>",
             "الوقت الكلي: " + secs + " ثانية"
           ], (typeof d.seed === "number") ? d.seed : null);
           return;
@@ -678,6 +728,7 @@ function runNebula(p, prompt, started){
         if (d && d.status === "failed"){
           stop();
           var em = d.error ? (d.error.message || d.error.code || "failed") : "failed";
+          if (isCapacity(0, em) && failOrNext(p, "Nebula — " + em)) return;
           showMsg("err", "<b>Nebula رفضت الطلب</b> — " + escapeHtml(String(em)));
           return;
         }
@@ -701,6 +752,7 @@ function runNebula(p, prompt, started){
       stop();
       var m = "HTTP " + o.res.status;
       if (d && d.error){ m = d.error.message || d.error.code || m; }
+      if (isCapacity(o.res.status, m) && failOrNext(p, "Nebula — " + m)) return;
       showMsg("err", "<b>Nebula رجّع " + o.res.status + "</b> — " + escapeHtml(String(m)));
       return;
     }
@@ -737,15 +789,20 @@ function runPoll(p, prompt, dims, started){
     return res.blob().then(function(b){ return { kind: "ok", blob: b }; });
   }).then(function(o){
     var secs = ((Date.now() - started) / 1000).toFixed(1);
-    if (o.kind === "limit"){ startCooldown(o.wait, "Pollinations"); return; }
+    if (o.kind === "limit"){
+      if (failOrNext(p, "Pollinations — صورة كل 45 ثانية")) return;
+      startCooldown(o.wait, "Pollinations");
+      return;
+    }
     if (o.kind === "err"){
+      if (isCapacity(o.status, o.txt) && failOrNext(p, "Pollinations — " + String(o.txt).slice(0, 120))) return;
       showMsg("err", "<b>" + o.status + "</b> — " + escapeHtml(String(o.txt).slice(0, 200)));
       return;
     }
     var fr = new FileReader();
     fr.onload = function(){
       showImage(fr.result, w + "x" + h, secs, [
-        "الموديل: <b>sana</b>",
+        provLabel("Pollinations") + " · الموديل: <b>sana</b>",
         "المقاس: " + w + "×" + h,
         "البذرة: <b>" + seed + "</b>",
         "الوقت: " + secs + " ثانية"
@@ -777,6 +834,7 @@ function runOvh(p, prompt, size, started){
     var res = o.res, txt = o.txt, q = o.q;
     var secs = ((Date.now() - started) / 1000).toFixed(1);
     if (res.status === 429){
+      if (failOrNext(p, "OVH — صورة واحدة لكل IP في السنة")) return;
       var wait = q.retry !== null ? q.retry : q.reset;
       showMsg("err",
         "<b>حصة OVH خلصت على الشبكة اللي إنت عليها.</b>" +
@@ -788,6 +846,7 @@ function runOvh(p, prompt, size, started){
     if (!res.ok){
       var m = "السيرفر رجّع خطأ.";
       try { var j = JSON.parse(txt); if (j && (j.message || j.error)) m = j.message || j.error; } catch(e){}
+      if (isCapacity(res.status, m) && failOrNext(p, "OVH — " + m)) return;
       showMsg("err", "<b>" + res.status + "</b> — " + escapeHtml(String(m).slice(0, 300)));
       return;
     }
@@ -796,12 +855,12 @@ function runOvh(p, prompt, size, started){
     var b64 = data && data.data && data.data[0] && data.data[0].b64_json;
     if (!b64){
       var u = data && data.data && data.data[0] && data.data[0].url;
-      if (u){ showImage(u, size, secs, ["الموديل: <b>stable-diffusion-xl-base-v10</b>", "المقاس: " + size, "الوقت: " + secs + " ثانية"], null); return; }
+      if (u){ showImage(u, size, secs, [provLabel("OVHcloud Kepler") + " · الموديل: <b>stable-diffusion-xl-base-v10</b>", "المقاس: " + size, "الوقت: " + secs + " ثانية"], null); return; }
       showMsg("err", "الرد وصل بس مفيهوش صورة. شكل الرد اتغيّر — محتاج نظرة.");
       return;
     }
     showImage("data:image/png;base64," + b64, size, secs, [
-      "الموديل: <b>stable-diffusion-xl-base-v10</b>",
+      provLabel("OVHcloud Kepler") + " · الموديل: <b>stable-diffusion-xl-base-v10</b>",
       "المقاس: " + size,
       "الوقت: " + secs + " ثانية"
     ], null);
