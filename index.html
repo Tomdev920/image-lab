@@ -205,7 +205,7 @@
 
   <div class="card">
     <div class="note">
-      <b>إيه اللي شغّال فعلاً:</b> خمسة، وكلهم متجربين بصورة حقيقية من الصفحة دي.
+      <b>إيه اللي شغّال فعلاً:</b> سبعة، وكلهم متجربين بصورة حقيقية من الصفحة دي.
       <span class="small">
         <b>Cloudflare</b> — أحسن جودة وأسرع (حوالي ثانيتين). المفتاح محفوظ في Worker على السيرفر،
         مش موجود في الصفحة ولا في الشبكة. تحب تولّد براحتك.
@@ -217,6 +217,12 @@
         مين ولّد الصورة فعلاً من ورا السلسلة.
         <br>
         <b>Nebula</b> — من غير مفتاح، PNG 1024×1024، بياخد من 40 لـ 90 ثانية لأنه بيقف في طابور عندهم.
+        <br>
+        <b>Z-Image Turbo</b> — مجاني على Hugging Face، PNG 1024×1024 في حدود دقيقة، بس حصة ZeroGPU لكل IP
+        وبتخلص بسرعة فساعات بيرفض — ساعتها الصفحة بتحوّل لمزوّد تاني لوحدها.
+        <br>
+        <b>AI Horde</b> — آخر واحد في السلسلة، مجاني من غير حساب بس <b>بيستنى في طابور</b>: من دقايق لحد نص ساعة.
+        لو شفت عدّاد ومكانك في الطابور، يبقى شغّال مش معلّق.
         <br>
         <b>OVH</b> — مجاني من غير مفتاح، بس <b>صورة واحدة لكل IP في السنة</b> والعداد بيتصفّر أول يناير.
         يعني أول ضغطة بتنجح واللي بعدها <code>429</code>.
@@ -258,6 +264,14 @@ var PROVIDERS = [
     model:"RealVisXL · preset photo",
     endpoint:"https://nebula.thetempleofdoom.com/api/v1",
     note:"مجاني من غير مفتاح — PNG 1024×1024، بياخد 30–60 ثانية. الحد المكتوب 120 صورة في اليوم" },
+  { id:"zimage", name:"Z-Image Turbo · Hugging Face", kind:"api", live:true, mode:"zimage",
+    model:"z-image-turbo",
+    endpoint:"https://mrfakename-z-image-turbo.hf.space/gradio_api/call/generate_image",
+    note:"مجاني من غير مفتاح — PNG 1024×1024 في حدود دقيقة. بيشتغل على ZeroGPU وحصته لكل IP، فساعات بيرفض بـ quota" },
+  { id:"aihorde", name:"AI Horde", kind:"api", live:true, mode:"horde",
+    model:"anonymous key",
+    endpoint:"https://aihorde.net/api/v2/generate",
+    note:"مجاني من غير حساب — WebP 512×512، بس بيقف في طابور طويل: من دقايق لحد نص ساعة" },
   { id:"ovh", name:"OVHcloud Kepler", kind:"api", live:true, mode:"ovh",
     model:"stable-diffusion-xl-base-v10",
     endpoint:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/images/generations",
@@ -342,7 +356,7 @@ function syncControls(){
     ms.classList.add("hide");
     ms.innerHTML = "";
   }
-  if (p && (p.mode === "worker" || p.mode === "agnes" || p.mode === "grex" || p.mode === "nebula")){
+  if (p && (p.mode === "worker" || p.mode === "agnes" || p.mode === "grex" || p.mode === "nebula" || p.mode === "zimage" || p.mode === "horde")){
     sel.disabled = true;
     sel.value = "1024x1024";
   } else {
@@ -435,7 +449,7 @@ function handleNetErr(err){
 var FO = { list: [], i: 0, note: "", prompt: "" };
 
 function buildChain(first){
-  var order = ["agnes", "grexlabs", "nebula", "pollinations", "ovh", "cloudflare"];
+  var order = ["agnes", "grexlabs", "nebula", "zimage", "pollinations", "ovh", "cloudflare", "aihorde"];
   var list = [first];
   for (var i = 0; i < order.length; i++){
     if (order[i] === first.id) continue;
@@ -524,6 +538,8 @@ function runCurrent(){
   if (p.mode === "ovh") return runOvh(p, prompt, size, started);
   if (p.mode === "grex") return runGrex(p, prompt, started);
   if (p.mode === "nebula") return runNebula(p, prompt, started);
+  if (p.mode === "zimage") return runZimage(p, prompt, started);
+  if (p.mode === "horde") return runHorde(p, prompt, started);
 }
 
 function hasArabic(s){
@@ -767,6 +783,159 @@ function runNebula(p, prompt, started){
     if (err && err.name === "AbortError"){
       showMsg("err", "<b>Nebula خد أكتر من 3 دقايق.</b>");
     } else handleNetErr(err);
+  });
+}
+
+function runZimage(p, prompt, started){
+  setQuota("Z-Image · ZeroGPU", 100, "var(--ok)");
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, 240000);
+  var done = false;
+  function stop(){ if (!done){ done = true; clearTimeout(timer); setBusy(false); } }
+  function fail(msg, capacity){
+    stop();
+    if (capacity && failOrNext(p, "Z-Image — " + msg)) return;
+    showMsg("err", "<b>Z-Image مش قادر يعمل الصورة</b> — " + escapeHtml(String(msg).slice(0, 220)));
+  }
+  function pollZ(id, tries){
+    if (tries > 40) return fail("خد أكتر من 4 دقايق", true);
+    fetch(p.endpoint + "/" + id, { signal: ctrl.signal })
+      .then(function(r){ return r.text(); })
+      .then(function(t){
+        var isErr = /event:\s*error/.test(t);
+        var isDone = /event:\s*complete/.test(t);
+        if (isErr){
+          var em = "error";
+          var m = t.match(/data:\s*(\{[^\n]*\})/);
+          if (m){ try { var ej = JSON.parse(m[1]); em = ej.error || ej.message || em; } catch(e){} }
+          return fail(em, isCapacity(0, em));
+        }
+        if (isDone){
+          var lines = t.split("\n");
+          var payload = null;
+          for (var i = 0; i < lines.length; i++){
+            if (lines[i].indexOf("data:") === 0){
+              try { payload = JSON.parse(lines[i].slice(5).trim()); } catch(e){}
+            }
+          }
+          var url = null;
+          if (payload){
+            var arr = Array.isArray(payload) ? payload : [payload];
+            for (var k = 0; k < arr.length; k++){
+              var it = arr[k];
+              if (typeof it === "string" && /^https?:/.test(it)) { url = it; break; }
+              if (it && typeof it === "object"){
+                if (it.url) { url = it.url; break; }
+                if (it.path) { url = p.endpoint.replace("/gradio_api/call/generate_image", "/gradio_api/file=") + it.path; break; }
+              }
+            }
+          }
+          if (!url) return fail("الرد وصل من غير لينك صورة", false);
+          var secs = ((Date.now() - started) / 1000).toFixed(1);
+          stop();
+          showImage(url, "1024×1024", secs, [
+            provLabel("Z-Image Turbo · Hugging Face") + " · خطوات: <b>8</b>",
+            "الوقت: " + secs + " ثانية"
+          ], null);
+          return;
+        }
+        setTimeout(function(){ pollZ(id, tries + 1); }, 2500);
+      }).catch(function(err){
+        if (err && err.name === "AbortError") return fail("خد أكتر من 4 دقايق", true);
+        fail(String(err && err.message ? err.message : err), true);
+      });
+  }
+  fetch(p.endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ data: [prompt, 1024, 1024, 8, 0, true] }),
+    signal: ctrl.signal
+  }).then(function(res){
+    return res.text().then(function(t){ return { res: res, txt: t }; });
+  }).then(function(o){
+    var d = null;
+    try { d = JSON.parse(o.txt); } catch(e){}
+    if (!o.res.ok || !d || !d.event_id){
+      var msg = (d && (d.error || d.detail)) ? String(d.error || d.detail) : ("HTTP " + o.res.status);
+      return fail(msg, isCapacity(o.res.status, msg));
+    }
+    pollZ(d.event_id, 0);
+  }).catch(function(err){
+    if (err && err.name === "AbortError") return fail("خد أكتر من 4 دقايق", true);
+    fail(String(err && err.message ? err.message : err), true);
+  });
+}
+
+function runHorde(p, prompt, started){
+  setQuota("AI Horde · طابور طويل", 100, "var(--warn)");
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, 60 * 60000);
+  var done = false;
+  function stop(){ if (!done){ done = true; clearTimeout(timer); setBusy(false); } }
+  function fail(msg, capacity){
+    stop();
+    if (capacity && failOrNext(p, "AI Horde — " + msg)) return;
+    showMsg("err", "<b>AI Horde مش قادر</b> — " + escapeHtml(String(msg).slice(0, 220)));
+  }
+  function pollCheck(id, tries){
+    if (tries > 400) return fail("خد أكتر من 40 دقيقة", true);
+    fetch("https://aihorde.net/api/v2/generate/check/" + id, { signal: ctrl.signal })
+      .then(function(r){ return r.json(); })
+      .then(function(c){
+        var el = Math.round((Date.now() - started) / 1000);
+        if (c && c.done) return fetchStatus(id);
+        if (c && c.faulted) return fail("الطلب فشل عندهم (faulted)", true);
+        var pos = (c && typeof c.queue_position === "number") ? c.queue_position : null;
+        var wait = (c && typeof c.wait_time === "number") ? c.wait_time : null;
+        showMsg("warn", "<b>AI Horde بيشتغل في طابور — مش معلّق.</b>" +
+          '<span class="small">' +
+          (pos !== null ? "مكانك في الطابور: <b>" + pos + "</b> · " : "") +
+          (wait !== null ? "متوقع حوالي <b>" + fmtWait(wait) + "</b> · " : "") +
+          "عدّى " + el + " ثانية. سيب الصفحة مفتوحة وهو هيكمّل لوحده.</span>");
+        setQuota("في الطابور" + (pos !== null ? ": " + pos : "") + (wait !== null ? " · ~" + fmtWait(wait) : ""), 100, "var(--warn)");
+        setTimeout(function(){ pollCheck(id, tries + 1); }, 6000);
+      }).catch(function(err){
+        if (err && err.name === "AbortError") return fail("خد أكتر من 40 دقيقة", true);
+        fail(String(err && err.message ? err.message : err), true);
+      });
+  }
+  function fetchStatus(id){
+    fetch("https://aihorde.net/api/v2/generate/status/" + id, { signal: ctrl.signal })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var g = d && d.generations && d.generations[0];
+        var url = g && (g.img || g.url);
+        if (!url) return fail("خلص من غير صورة", false);
+        var secs = ((Date.now() - started) / 1000).toFixed(1);
+        stop();
+        showImage(url, "512×512", secs, [
+          provLabel("AI Horde") + " · مفتاح مجهول",
+          "الوقت الكلي: <b>" + fmtWait(Math.round((Date.now() - started) / 1000)) + "</b>",
+          '<span class="small">اللينك مؤقت عندهم — نزّل الصورة لو عايزها</span>'
+        ], null);
+      }).catch(function(err){
+        fail(String(err && err.message ? err.message : err), true);
+      });
+  }
+  fetch("https://aihorde.net/api/v2/generate/async", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "apikey": "0000000000", "Client-Agent": "image-lab:1.0:tomdev920" },
+    body: JSON.stringify({ prompt: prompt, params: { width: 512, height: 512, steps: 20, n: 1 }, nsfw: false, r2: true }),
+    signal: ctrl.signal
+  }).then(function(res){
+    return res.text().then(function(t){ return { res: res, txt: t }; });
+  }).then(function(o){
+    var d = null;
+    try { d = JSON.parse(o.txt); } catch(e){}
+    if (!o.res.ok || !d || !d.id){
+      var msg = (d && (d.message || d.error)) ? String(d.message || d.error) : ("HTTP " + o.res.status);
+      return fail(msg, isCapacity(o.res.status, msg));
+    }
+    showMsg("warn", "<b>دخلت طابور AI Horde.</b><span class=\"small\">ده أبطأ مزوّد عندنا — سيب الصفحة مفتوحة، الصورة بتوصل لوحدها.</span>");
+    pollCheck(d.id, 0);
+  }).catch(function(err){
+    if (err && err.name === "AbortError") return fail("خد أكتر من 40 دقيقة", true);
+    fail(String(err && err.message ? err.message : err), true);
   });
 }
 
