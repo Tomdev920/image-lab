@@ -142,6 +142,24 @@
           <span class="spin"></span><span id="go-txt">ولّد الصورة</span>
         </button>
       </div>
+      <div class="row hide" id="agnes-row">
+        <select id="ag-size" title="مقاس Agnes">
+          <option value="1K">1K</option>
+          <option value="2K">2K</option>
+          <option value="3K">3K</option>
+          <option value="4K">4K</option>
+        </select>
+        <select id="ag-ratio" title="نسبة الصورة">
+          <option value="1:1">1:1</option>
+          <option value="3:4">3:4</option>
+          <option value="4:3">4:3</option>
+          <option value="16:9">16:9</option>
+          <option value="9:16">9:16</option>
+          <option value="2:3">2:3</option>
+          <option value="3:2">3:2</option>
+          <option value="21:9">21:9</option>
+        </select>
+      </div>
       <div class="quota">
         <span>الحصة</span>
         <div class="bar"><i id="qbar"></i></div>
@@ -190,6 +208,9 @@
         <br>
         <b>OVH</b> — مجاني من غير مفتاح، بس <b>صورة واحدة لكل IP في السنة</b> والعداد بيتصفّر أول يناير.
         يعني أول ضغطة بتنجح واللي بعدها <code>429</code>.
+        <br>
+        <b>Agnes</b> — من نفس الـ Worker، بتختار المقاس (1K لحد 4K) والنسبة (لحد 21:9) عشان الفيديو.
+        الكود متوصل وجاهز، بس Agnes نفسها بترفض الطلبات دلوقتي بـ <code>429</code> من عندها — هتلاقي الرسالة في الصفحة لو جرّبت.
       </span>
     </div>
   </div>
@@ -213,9 +234,10 @@ var PROVIDERS = [
     model:"stable-diffusion-xl-base-v10",
     endpoint:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/images/generations",
     note:"مجاني من غير مفتاح — صورة واحدة لكل IP في السنة" },
-  { id:"agnes", name:"Agnes AI", kind:"api", live:false, mode:"none",
-    model:"موديلات صور",
-    note:"محتاج مفتاح — والتسجيل من مصر لسه مش متأكد منه" },
+  { id:"agnes", name:"Agnes AI", kind:"api", live:true, mode:"agnes", state:"limited",
+    model:"agnes-image-2.5-flash",
+    endpoint:"https://image-lab-api.tom-salawat.workers.dev/",
+    note:"من نفس الـ Worker — مقاس 1K لحد 4K ونِسَب لحد 21:9، حوالي 10 ثواني. Agnes نفسها بترفض الطلبات دلوقتي (429)" },
   { id:"zhipu", name:"Zhipu BigModel", kind:"api", live:false, mode:"none",
     model:"cogview-3-flash",
     note:"منصة صينية — غالباً هتطلب رقم صيني" },
@@ -253,9 +275,10 @@ function renderProvs(){
     el.setAttribute("role","radio");
     el.setAttribute("aria-disabled", p.live ? "false" : "true");
     el.setAttribute("aria-checked", (p.id===current && p.live) ? "true" : "false");
-    var tag = p.live
-      ? '<span class="tag live">شغّال</span>'
-      : (p.kind==="agent" ? '<span class="tag agent">لسه</span>' : '<span class="tag soon">لسه</span>');
+    var tag;
+    if (!p.live) tag = (p.kind === "agent" ? '<span class="tag agent">لسه</span>' : '<span class="tag soon">لسه</span>');
+    else if (p.state === "limited") tag = '<span class="tag soon">محدود دلوقتي</span>';
+    else tag = '<span class="tag live">شغّال</span>';
     var modelLine = p.model ? '<div class="meta">' + p.model + '</div>' : '';
     el.innerHTML = '<div class="dot"></div><div><div class="name">' + p.name + tag + '</div>' +
                    modelLine + '<div class="meta">' + p.note + '</div></div>';
@@ -264,6 +287,8 @@ function renderProvs(){
       current = p.id;
       renderProvs();
       syncControls();
+      stopCooldown();
+      setBusy(false);
       hideMsg();
     };
     (p.kind === "api" ? api : agent).appendChild(el);
@@ -273,12 +298,13 @@ function renderProvs(){
 function syncControls(){
   var p = byId(current);
   var sel = $("size");
-  if (p && p.mode === "worker"){
+  if (p && (p.mode === "worker" || p.mode === "agnes")){
     sel.disabled = true;
     sel.value = "1024x1024";
   } else {
     sel.disabled = false;
   }
+  $("agnes-row").classList.toggle("hide", !(p && p.mode === "agnes"));
 }
 
 function setTab(t){
@@ -381,6 +407,7 @@ function generate(){
   var dims = size.split("x");
 
   if (p.mode === "worker") return runWorker(p, prompt, started);
+  if (p.mode === "agnes") return runAgnes(p, prompt, started);
   if (p.mode === "poll") return runPoll(p, prompt, dims, started);
   if (p.mode === "ovh") return runOvh(p, prompt, size, started);
 }
@@ -410,12 +437,55 @@ function runWorker(p, prompt, started){
       showMsg("err", "الرد وصل بس مفيهوش صورة. شكل الرد اتغيّر — محتاج نظرة.");
       return;
     }
-    showImage("data:image/jpeg;base64," + d.image, "1024x1024", secs, [
+    showImage("data:" + (d.mime || "image/jpeg") + ";base64," + d.image, "1024x1024", secs, [
       "الموديل: <b>" + (d.model || p.model) + "</b>",
       "المقاس: 1024×1024",
       "الوقت: " + secs + " ثانية (السيرفر: " + (d.ms || "?") + " ms)"
     ], null);
   }).catch(handleNetErr).then(function(){ setBusy(false); });
+}
+
+function runAgnes(p, prompt, started){
+  var size = $("ag-size").value, ratio = $("ag-ratio").value;
+  setQuota("مقاس " + size + " · نسبة " + ratio, 100, "var(--ok)");
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, 60000);
+  fetch(p.endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ provider: "agnes", prompt: prompt, size: size, ratio: ratio }),
+    signal: ctrl.signal
+  }).then(function(res){
+    return res.text().then(function(t){ return { res: res, txt: t }; });
+  }).then(function(o){
+    clearTimeout(timer);
+    var secs = ((Date.now() - started) / 1000).toFixed(1);
+    var d = null;
+    try { d = JSON.parse(o.txt); } catch(e){}
+    if (!o.res.ok){
+      var detail = (d && (d.detail || d.error)) ? String(d.detail || d.error) : ("HTTP " + o.res.status);
+      var hint = "";
+      if (detail.indexOf("429") >= 0) hint = '<span class="small">ده مش عيب في الصفحة — Agnes نفسها رافضة الطلبات دلوقتي. جرّب تاني بعد شوية.</span>';
+      else if (detail.indexOf("agnes_key_missing") >= 0) hint = '<span class="small">المفتاح مش متظبط في الـ Worker.</span>';
+      showMsg("err", "<b>Agnes رجّع خطأ " + o.res.status + "</b> — " + escapeHtml(detail) + hint);
+      return;
+    }
+    if (!d || !d.image){
+      showMsg("err", "الرد وصل بس مفيهوش صورة. شكل الرد اتغيّر — محتاج نظرة.");
+      return;
+    }
+    showImage("data:" + (d.mime || "image/png") + ";base64," + d.image, size + " " + ratio, secs, [
+      "الموديل: <b>" + (d.model || p.model) + "</b>",
+      "المقاس: " + size + " · النسبة: " + ratio,
+      "الوقت: " + secs + " ثانية"
+    ], null);
+  }).catch(function(err){
+    clearTimeout(timer);
+    if (err && err.name === "AbortError"){
+      showMsg("err", "<b>Agnes خدت أكتر من 60 ثانية.</b>" +
+        '<span class="small">مش معلّق عندك — السيرفر بطيء. جرّب تاني.</span>');
+    } else handleNetErr(err);
+  }).then(function(){ setBusy(false); });
 }
 
 function runPoll(p, prompt, dims, started){
