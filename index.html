@@ -1,316 +1,316 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0f17">
-<title>معمل الصور — توليد صور بالكود</title>
-<style>
-  :root{
-    --bg:#0b0f17; --card:#121826; --card2:#161e2f; --line:#243049;
-    --txt:#e8eefc; --dim:#8b9ab7; --acc:#6c8cff; --acc2:#8f6cff;
-    --ok:#35d39a; --warn:#ffb340; --err:#ff6b6b;
-    --r:16px;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{
-    background:radial-gradient(1100px 600px at 80% -10%, #1a2340 0%, transparent 60%), var(--bg);
-    color:var(--txt);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic","Cairo",Arial,sans-serif;
-    min-height:100vh; padding:16px 14px 40px; line-height:1.7;
-    -webkit-text-size-adjust:100%;
-  }
-  .wrap{max-width:760px;margin:0 auto}
-  header{display:flex;align-items:center;gap:10px;margin:6px 0 16px}
-  .logo{width:38px;height:38px;border-radius:12px;flex:0 0 auto;
-    background:linear-gradient(135deg,var(--acc),var(--acc2));
-    display:grid;place-items:center;font-size:20px}
-  h1{font-size:19px;margin:0;font-weight:700;letter-spacing:0}
-  header .sub{font-size:12px;color:var(--dim);margin-top:-2px}
 
-  /* switch */
-  .switch{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);
-    border-radius:14px;padding:5px;margin-bottom:16px}
-  .switch button{flex:1;appearance:none;border:0;background:transparent;color:var(--dim);
-    font:inherit;font-weight:700;font-size:14px;padding:9px 6px;border-radius:10px;cursor:pointer;
-    transition:.15s}
-  .switch button[aria-selected="true"]{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+ 
+ 
+ 
+ 
+ 
+ معمل الصور — توليد صور بالكود 
+ 
+ :root{
+ --bg:#0b0f17; --card:#121826; --card2:#161e2f; --line:#243049;
+ --txt:#e8eefc; --dim:#8b9ab7; --acc:#6c8cff; --acc2:#8f6cff;
+ --ok:#35d39a; --warn:#ffb340; --err:#ff6b6b;
+ --r:16px;
+ }
+ *{box-sizing:border-box}
+ html,body{margin:0;padding:0}
+ body{
+ background:radial-gradient(1100px 600px at 80% -10%, #1a2340 0%, transparent 60%), var(--bg);
+ color:var(--txt);
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic","Cairo",Arial,sans-serif;
+ min-height:100vh; padding:16px 14px 40px; line-height:1.7;
+ -webkit-text-size-adjust:100%;
+ }
+ .wrap{max-width:760px;margin:0 auto}
+ header{display:flex;align-items:center;gap:10px;margin:6px 0 16px}
+ .logo{width:38px;height:38px;border-radius:12px;flex:0 0 auto;
+ background:linear-gradient(135deg,var(--acc),var(--acc2));
+ display:grid;place-items:center;font-size:20px}
+ h1{font-size:19px;margin:0;font-weight:700;letter-spacing:0}
+ header .sub{font-size:12px;color:var(--dim);margin-top:-2px}
 
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px}
-  .card h2{font-size:14px;margin:0 0 10px;color:var(--dim);font-weight:700}
+ /* switch */
+ .switch{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);
+ border-radius:14px;padding:5px;margin-bottom:16px}
+ .switch button{flex:1;appearance:none;border:0;background:transparent;color:var(--dim);
+ font:inherit;font-weight:700;font-size:14px;padding:9px 6px;border-radius:10px;cursor:pointer;
+ transition:.15s}
+ .switch button[aria-selected="true"]{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
 
-  /* provider list */
-  .provs{display:grid;gap:8px}
-  .prov{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:12px;
-    border:1px solid var(--line);background:var(--card2);cursor:pointer;transition:.15s}
-  .prov[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
-  .prov[aria-checked="true"]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset;background:#18213a}
-  .prov .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto;margin-top:5px}
-  .prov[aria-checked="true"] .dot{border-color:var(--acc);background:radial-gradient(circle at center,var(--acc) 0 45%,transparent 47%)}
-  .prov .name{font-weight:700;font-size:14px}
-  .prov .meta{font-size:12px;color:var(--dim);margin-top:1px;word-break:break-word}
-  .tag{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;vertical-align:middle;margin-inline-start:6px}
-  .tag.live{background:rgba(53,211,154,.14);color:var(--ok);border:1px solid rgba(53,211,154,.35)}
-  .tag.soon{background:rgba(255,179,64,.12);color:var(--warn);border:1px solid rgba(255,179,64,.3)}
-  .tag.agent{background:rgba(143,108,255,.14);color:#b9a6ff;border:1px solid rgba(143,108,255,.35)}
+ .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px}
+ .card h2{font-size:14px;margin:0 0 10px;color:var(--dim);font-weight:700}
 
-  /* prompt */
-  textarea{width:100%;min-height:96px;resize:vertical;background:var(--card2);color:var(--txt);
-    border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:14px;line-height:1.6}
-  textarea:focus{outline:none;border-color:var(--acc)}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-  .chip{font-size:12px;color:var(--dim);background:var(--card2);border:1px solid var(--line);
-    border-radius:99px;padding:5px 10px;cursor:pointer}
-  .chip:hover{color:var(--txt);border-color:var(--acc)}
-  .row{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
-  select{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:11px;
-    padding:10px 12px;font:inherit;font-size:13.5px;flex:1;min-width:130px}
-  button.go{appearance:none;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:800;
-    font-size:15px;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));cursor:pointer;
-    flex:1;min-width:160px;display:flex;align-items:center;justify-content:center;gap:8px}
-  button.go:disabled{opacity:.5;cursor:not-allowed}
-  .spin{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.35);
-    border-top-color:#fff;animation:sp .8s linear infinite;display:none}
-  @keyframes sp{to{transform:rotate(360deg)}}
-  .busy .spin{display:block}
+ /* provider list */
+ .provs{display:grid;gap:8px}
+ .prov{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:12px;
+ border:1px solid var(--line);background:var(--card2);cursor:pointer;transition:.15s}
+ .prov[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+ .prov[aria-checked="true"]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset;background:#18213a}
+ .prov .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto;margin-top:5px}
+ .prov[aria-checked="true"] .dot{border-color:var(--acc);background:radial-gradient(circle at center,var(--acc) 0 45%,transparent 47%)}
+ .prov .name{font-weight:700;font-size:14px}
+ .prov .meta{font-size:12px;color:var(--dim);margin-top:1px;word-break:break-word}
+ .tag{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;vertical-align:middle;margin-inline-start:6px}
+ .tag.live{background:rgba(53,211,154,.14);color:var(--ok);border:1px solid rgba(53,211,154,.35)}
+ .tag.soon{background:rgba(255,179,64,.12);color:var(--warn);border:1px solid rgba(255,179,64,.3)}
+ .tag.agent{background:rgba(143,108,255,.14);color:#b9a6ff;border:1px solid rgba(143,108,255,.35)}
 
-  /* quota */
-  .quota{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);margin-top:10px}
-  .bar{flex:1;height:6px;border-radius:99px;background:#1d2740;overflow:hidden}
-  .bar i{display:block;height:100%;width:0;background:var(--ok);transition:.4s}
+ /* prompt */
+ textarea{width:100%;min-height:96px;resize:vertical;background:var(--card2);color:var(--txt);
+ border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:14px;line-height:1.6}
+ textarea:focus{outline:none;border-color:var(--acc)}
+ .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+ .chip{font-size:12px;color:var(--dim);background:var(--card2);border:1px solid var(--line);
+ border-radius:99px;padding:5px 10px;cursor:pointer}
+ .chip:hover{color:var(--txt);border-color:var(--acc)}
+ .row{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+ select{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:11px;
+ padding:10px 12px;font:inherit;font-size:13.5px;flex:1;min-width:130px}
+ button.go{appearance:none;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:800;
+ font-size:15px;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));cursor:pointer;
+ flex:1;min-width:160px;display:flex;align-items:center;justify-content:center;gap:8px}
+ button.go:disabled{opacity:.5;cursor:not-allowed}
+ .spin{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.35);
+ border-top-color:#fff;animation:sp .8s linear infinite;display:none}
+ @keyframes sp{to{transform:rotate(360deg)}}
+ .busy .spin{display:block}
 
-  /* result */
-  .result{display:none}
-  .result.on{display:block}
-  .shot{width:100%;border-radius:14px;display:block;background:#0a0e16;border:1px solid var(--line)}
-  .shotwrap{position:relative;min-height:60px}
-  .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-  .acts a,.acts button{flex:1;text-align:center;text-decoration:none;font:inherit;font-size:13.5px;font-weight:700;
-    padding:11px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--txt);cursor:pointer;min-width:120px}
-  .acts a.primary{border-color:var(--acc);color:#cfd9ff}
+ /* quota */
+ .quota{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);margin-top:10px}
+ .bar{flex:1;height:6px;border-radius:99px;background:#1d2740;overflow:hidden}
+ .bar i{display:block;height:100%;width:0;background:var(--ok);transition:.4s}
 
-  /* messages */
-  .msg{display:none;border-radius:12px;padding:12px 13px;font-size:13.5px;line-height:1.75;margin-top:12px}
-  .msg.on{display:block}
-  .msg.err{background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.35);color:#ffc2c2}
-  .msg.warn{background:rgba(255,179,64,.08);border:1px solid rgba(255,179,64,.32);color:#ffdca8}
-  .msg.info{background:rgba(108,140,255,.08);border:1px solid rgba(108,140,255,.3);color:#c6d2ff}
-  .msg b{color:#fff}
-  .msg .small{font-size:12px;opacity:.85;display:block;margin-top:6px}
+ /* result */
+ .result{display:none}
+ .result.on{display:block}
+ .shot{width:100%;border-radius:14px;display:block;background:#0a0e16;border:1px solid var(--line)}
+ .shotwrap{position:relative;min-height:60px}
+ .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+ .acts a,.acts button{flex:1;text-align:center;text-decoration:none;font:inherit;font-size:13.5px;font-weight:700;
+ padding:11px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--txt);cursor:pointer;min-width:120px}
+ .acts a.primary{border-color:var(--acc);color:#cfd9ff}
 
-  .note{font-size:12px;color:var(--dim);line-height:1.8}
-  .note code{background:#0a0e16;border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:11.5px;direction:ltr;display:inline-block}
-  footer{text-align:center;font-size:11.5px;color:#5b6883;margin-top:22px}
-  .hide{display:none!important}
-  .trline{margin-top:10px;font-size:12.5px;line-height:1.65;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09)}
-  .trline.bad{border-color:rgba(255,120,120,.55);background:rgba(255,80,80,.08)}
-  .trline .dimtxt{opacity:.65}
-  .modes{display:flex;gap:6px;margin-bottom:10px}
-  .modebtn{flex:1;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:13px;cursor:pointer}
-  .modebtn.on{background:rgba(122,110,255,.30);border-color:rgba(150,140,255,.6)}
-  .editrow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
-  .editrow input[type=file]{font-size:12px;color:inherit;max-width:100%}
-  .editprev{max-width:88px;max-height:88px;border-radius:8px;border:1px solid rgba(255,255,255,.14)}
-  .trline .trhead{margin-bottom:4px}
-  .trline .tren{direction:ltr;text-align:left;font-weight:600;font-size:13px;line-height:1.5;color:#dfe6ff}
-</style>
-</head>
-<body>
-<div class="wrap">
+ /* messages */
+ .msg{display:none;border-radius:12px;padding:12px 13px;font-size:13.5px;line-height:1.75;margin-top:12px}
+ .msg.on{display:block}
+ .msg.err{background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.35);color:#ffc2c2}
+ .msg.warn{background:rgba(255,179,64,.08);border:1px solid rgba(255,179,64,.32);color:#ffdca8}
+ .msg.info{background:rgba(108,140,255,.08);border:1px solid rgba(108,140,255,.3);color:#c6d2ff}
+ .msg b{color:#fff}
+ .msg .small{font-size:12px;opacity:.85;display:block;margin-top:6px}
 
-  <header>
-    <div class="logo">🖼️</div>
-    <div>
-      <h1>معمل الصور</h1>
-      <div class="sub">توليد صور حقيقي من المتصفح — من غير سيرفر</div>
-    </div>
-  </header>
+ .note{font-size:12px;color:var(--dim);line-height:1.8}
+ .note code{background:#0a0e16;border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:11.5px;direction:ltr;display:inline-block}
+ footer{text-align:center;font-size:11.5px;color:#5b6883;margin-top:22px}
+ .hide{display:none!important}
+ .trline{margin-top:10px;font-size:12.5px;line-height:1.65;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09)}
+ .trline.bad{border-color:rgba(255,120,120,.55);background:rgba(255,80,80,.08)}
+ .trline .dimtxt{opacity:.65}
+ .modes{display:flex;gap:6px;margin-bottom:10px}
+ .modebtn{flex:1;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+ .modebtn.on{background:rgba(122,110,255,.30);border-color:rgba(150,140,255,.6)}
+ .editrow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+ .editrow input[type=file]{font-size:12px;color:inherit;max-width:100%}
+ .editprev{max-width:88px;max-height:88px;border-radius:8px;border:1px solid rgba(255,255,255,.14)}
+ .trline .trhead{margin-bottom:4px}
+ .trline .tren{direction:ltr;text-align:left;font-weight:600;font-size:13px;line-height:1.5;color:#dfe6ff}
+ 
+ 
+ 
+ 
 
-  <div class="switch" role="tablist">
-    <button id="tab-api" role="tab" aria-selected="true" onclick="setTab('api')">APIs</button>
-    <button id="tab-agent" role="tab" aria-selected="false" onclick="setTab('agent')">Agents</button>
-  </div>
+ 
+ 🖼️ 
+ 
+ معمل الصور 
+ توليد صور حقيقي من المتصفح — من غير سيرفر 
+ 
+ 
 
-  <!-- ===== APIs ===== -->
-  <div id="view-api">
-    <div class="card">
-      <h2>المزوّد</h2>
-      <div class="provs" id="api-provs"></div>
-    </div>
+ 
+ APIs 
+ Agents 
+ 
 
-    <div class="card">
-      <h2>الوصف</h2>
-      <div class="modes">
-        <button class="modebtn on" id="m-gen" onclick="setMode('gen')">ولّد من وصف</button>
-        <button class="modebtn" id="m-edit" onclick="setMode('edit')">عدّل صورة</button>
-      </div>
-      <div class="editrow hide" id="editrow">
-        <input type="file" id="editfile" accept="image/*" onchange="pickEdit(this)">
-        <span class="small" id="editname"></span>
-        <img class="editprev hide" id="editprev" alt="">
-      </div>
-      <textarea id="prompt" placeholder="اكتب اللي عايزه… مثلاً: قطة برتقالي قاعدة على شباك الصبح، إضاءة ناعمة"></textarea>
-      <div class="chips" id="chips"></div>
-      <div class="trline hide" id="trline"></div>
-      <div class="row">
-        <select id="model" class="hide" title="الموديل"></select>
-        <select id="size">
-          <option value="1024x1024">1024 × 1024</option>
-          <option value="768x768">768 × 768</option>
-          <option value="512x512">512 × 512</option>
-        </select>
-        <button class="go" id="go" onclick="generate()">
-          <span class="spin"></span><span id="go-txt">ولّد الصورة</span>
-        </button>
-      </div>
-      <div class="row hide" id="agnes-row">
-        <select id="ag-size" title="مقاس Agnes">
-          <option value="1K">1K</option>
-          <option value="2K">2K</option>
-          <option value="3K">3K</option>
-          <option value="4K">4K</option>
-        </select>
-        <select id="ag-ratio" title="نسبة الصورة">
-          <option value="1:1">1:1</option>
-          <option value="3:4">3:4</option>
-          <option value="4:3">4:3</option>
-          <option value="16:9">16:9</option>
-          <option value="9:16">9:16</option>
-          <option value="2:3">2:3</option>
-          <option value="3:2">3:2</option>
-          <option value="21:9">21:9</option>
-        </select>
-      </div>
-      <div class="quota">
-        <span>الحصة</span>
-        <div class="bar"><i id="qbar"></i></div>
-        <span id="qtxt">مش معروف لسه</span>
-      </div>
-      <div class="msg" id="msg"></div>
-    </div>
+ 
+ 
+ 
+ المزوّد 
+ 
+ 
 
-    <div class="card result" id="result">
-      <h2>النتيجة</h2>
-      <div class="shotwrap"><img class="shot" id="shot" alt="الصورة المولّدة"></div>
-      <div class="acts">
-        <a class="primary" id="dl" download="image.png" href="#">تنزيل الصورة</a>
-        <button onclick="copyPrompt()">انسخ الوصف</button>
-        <button id="seedbtn" class="hide" onclick="generate(true)">🎲 بذرة جديدة</button>
-      </div>
-      <div class="note" id="meta" style="margin-top:10px"></div>
-    </div>
-  </div>
+ 
+ الوصف 
+ 
+ ولّد من وصف 
+ عدّل صورة 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 1024 × 1024 
+ 768 × 768 
+ 512 × 512 
+ 
+ 
+ ولّد الصورة 
+ 
+ 
+ 
+ 
+ 1K 
+ 2K 
+ 3K 
+ 4K 
+ 
+ 
+ 1:1 
+ 3:4 
+ 4:3 
+ 16:9 
+ 9:16 
+ 2:3 
+ 3:2 
+ 21:9 
+ 
+ 
+ 
+ الحصة 
+ 
+ مش معروف لسه 
+ 
+ 
+ 
 
-  <!-- ===== Agents ===== -->
-  <div id="view-agent" class="hide">
-    <div class="card">
-      <h2>أدوات بتولّد صور بالواجهة بتاعتها، مش بـ API</h2>
-      <div class="provs" id="agent-provs"></div>
-    </div>
-    <div class="card">
-      <div class="note">
-        دول مش مربوطين بالصفحة دي لأنهم مش بيدّوا مفتاح API تناديه بكود.
-        <b>Higgsfield</b> عندك عليه حساب بس الفري بلان مفيهوش رصيد توليد.
-        <b>Muse</b> مفيش عنده API داخل خالص — الشغل من الويب بس.
-        <span class="small">لما أي واحد فيهم يبقى عنده مفتاح شغّال، هنختبره طلب حقيقي وبعدها ينزل هنا في تاب APIs.</span>
-      </div>
-    </div>
-  </div>
+ 
+ النتيجة 
+ 
+ 
+ تنزيل الصورة 
+ انسخ الوصف 
+ 🎲 بذرة جديدة 
+ 
+ 
+ 
+ 
 
-  <div class="card">
-    <div class="note">
-      <b>إيه اللي شغّال فعلاً:</b> سبعة، وكلهم متجربين بصورة حقيقية من الصفحة دي.
-      <span class="small">
-        <b>Cloudflare</b> — أحسن جودة وأسرع (حوالي ثانيتين). المفتاح محفوظ في Worker على السيرفر،
-        مش موجود في الصفحة ولا في الشبكة. تحب تولّد براحتك.
-        <br>
-        <b>Pollinations</b> — مجاني من غير مفتاح، بس <b>صورة كل 45 ثانية</b> لكل شبكة. لو ضغطت بدري
-        هيقولك استنى كام ثانية بالظبط وبيعدّ معاك.
-        <br>
-        <b>GrexLabs</b> — من غير مفتاح ولا تسجيل، WebP 512×512 في حدود 15 ثانية، وسطر النتيجة بيقول
-        مين ولّد الصورة فعلاً من ورا السلسلة.
-        <br>
-        <b>Nebula</b> — من غير مفتاح، PNG 1024×1024، بياخد من 40 لـ 90 ثانية لأنه بيقف في طابور عندهم.
-        <br>
-        <b>Z-Image Turbo</b> — مجاني على Hugging Face، PNG 1024×1024 في حدود دقيقة، بس حصة ZeroGPU لكل IP
-        وبتخلص بسرعة فساعات بيرفض — ساعتها الصفحة بتحوّل لمزوّد تاني لوحدها.
-        <br>
-        <b>AI Horde</b> — آخر واحد في السلسلة، مجاني من غير حساب بس <b>بيستنى في طابور</b>: من دقايق لحد نص ساعة.
-        لو شفت عدّاد ومكانك في الطابور، يبقى شغّال مش معلّق.
-        <br>
-        <b>OVH</b> — مجاني من غير مفتاح، بس <b>صورة واحدة لكل IP في السنة</b> والعداد بيتصفّر أول يناير.
-        يعني أول ضغطة بتنجح واللي بعدها <code>429</code>.
-        <br>
-        <b>Agnes</b> — من نفس الـ Worker، بتختار المقاس (1K لحد 4K) والنسبة (لحد 21:9) عشان الفيديو.
-        الكود متوصل وجاهز، بس Agnes نفسها بترفض الطلبات دلوقتي بـ <code>429</code> من عندها — هتلاقي الرسالة في الصفحة لو جرّبت.
-      </span>
-    </div>
-  </div>
+ 
+ 
+ 
+ أدوات بتولّد صور بالواجهة بتاعتها، مش بـ API 
+ 
+ 
+ 
+ 
+ دول مش مربوطين بالصفحة دي لأنهم مش بيدّوا مفتاح API تناديه بكود.
+ Higgsfield عندك عليه حساب بس الفري بلان مفيهوش رصيد توليد.
+ Muse مفيش عنده API داخل خالص — الشغل من الويب بس.
+ لما أي واحد فيهم يبقى عنده مفتاح شغّال، هنختبره طلب حقيقي وبعدها ينزل هنا في تاب APIs. 
+ 
+ 
+ 
 
-  <footer>صفحة تجربة — كل صورة بتتولّد من المتصفح مباشرة، مفيش سيرفر في النص</footer>
-</div>
+ 
+ 
+ إيه اللي شغّال فعلاً: سبعة، وكلهم متجربين بصورة حقيقية من الصفحة دي.
+ 
+ Cloudflare — أحسن جودة وأسرع (حوالي ثانيتين). المفتاح محفوظ في Worker على السيرفر،
+ مش موجود في الصفحة ولا في الشبكة. تحب تولّد براحتك.
+ 
+ Pollinations — مجاني من غير مفتاح، بس صورة كل 45 ثانية لكل شبكة. لو ضغطت بدري
+ هيقولك استنى كام ثانية بالظبط وبيعدّ معاك.
+ 
+ GrexLabs — من غير مفتاح ولا تسجيل، WebP 512×512 في حدود 15 ثانية، وسطر النتيجة بيقول
+ مين ولّد الصورة فعلاً من ورا السلسلة.
+ 
+ Nebula — من غير مفتاح، PNG 1024×1024، بياخد من 40 لـ 90 ثانية لأنه بيقف في طابور عندهم.
+ 
+ Z-Image Turbo — مجاني على Hugging Face، PNG 1024×1024 في حدود دقيقة، بس حصة ZeroGPU لكل IP
+ وبتخلص بسرعة فساعات بيرفض — ساعتها الصفحة بتحوّل لمزوّد تاني لوحدها.
+ 
+ AI Horde — آخر واحد في السلسلة، مجاني من غير حساب بس بيستنى في طابور: من دقايق لحد نص ساعة.
+ لو شفت عدّاد ومكانك في الطابور، يبقى شغّال مش معلّق.
+ 
+ OVH — مجاني من غير مفتاح، بس صورة واحدة لكل IP في السنة والعداد بيتصفّر أول يناير.
+ يعني أول ضغطة بتنجح واللي بعدها 429.
+ 
+ Agnes — من نفس الـ Worker، بتختار المقاس (1K لحد 4K) والنسبة (لحد 21:9) عشان الفيديو.
+ الكود متوصل وجاهز، بس Agnes نفسها بترفض الطلبات دلوقتي بـ 429 من عندها — هتلاقي الرسالة في الصفحة لو جرّبت.
+ 
+ 
+ 
 
-<script>
+ صفحة تجربة — كل صورة بتتولّد من المتصفح مباشرة، مفيش سيرفر في النص 
+ 
+
+ 
 "use strict";
 
 var PROVIDERS = [
-  { id:"cloudflare", name:"Cloudflare Workers AI", kind:"api", live:true, mode:"worker",
-    model:"@cf/black-forest-labs/flux-1-schnell",
-    endpoint:"https://image-lab-api.tom-salawat.workers.dev/",
-    note:"6 موديلات، كلهم متجربين بصورة حقيقية — المفتاح محفوظ في Worker، مش في الصفحة",
-    models:[
-      { id:"@cf/black-forest-labs/flux-1-schnell", label:"FLUX.1 schnell — الأسرع (افتراضي)" },
-      { id:"@cf/black-forest-labs/flux-2-klein-4b", label:"FLUX.2 klein 4B" },
-      { id:"@cf/black-forest-labs/flux-2-klein-9b", label:"FLUX.2 klein 9B" },
-      { id:"@cf/black-forest-labs/flux-2-dev", label:"FLUX.2 dev — الأدق" },
-      { id:"@cf/leonardo/phoenix-1.0", label:"Leonardo Phoenix 1.0 — PNG" },
-      { id:"@cf/leonardo/lucid-origin", label:"Leonardo Lucid Origin — 1120×1120" }
-    ] },
-  { id:"pollinations", name:"Pollinations", kind:"api", live:true, mode:"poll",
-    model:"sana",
-    endpoint:"https://image.pollinations.ai/prompt/",
-    note:"مجاني من غير مفتاح — صورة كل 45 ثانية لكل شبكة" },
-  { id:"grexlabs", name:"GrexLabs", kind:"api", live:true, mode:"grex",
-    model:"auto (fallback chain)",
-    endpoint:"https://www.grexlabs.in/api/v1/images/generations",
-    note:"مجاني من غير مفتاح ولا تسجيل — بيولّد WebP 512×512. الحد المكتوب على موقعهم 100 صورة في اليوم لكل IP" },
-  { id:"nebula", name:"Nebula", kind:"api", live:true, mode:"nebula",
-    model:"RealVisXL · preset photo",
-    endpoint:"https://nebula.thetempleofdoom.com/api/v1",
-    note:"مجاني من غير مفتاح — PNG 1024×1024، بياخد 30–60 ثانية. الحد المكتوب 120 صورة في اليوم" },
-  { id:"zimage", name:"Z-Image Turbo · Hugging Face", kind:"api", live:true, mode:"zimage",
-    model:"z-image-turbo",
-    endpoint:"https://mrfakename-z-image-turbo.hf.space/gradio_api/call/generate_image",
-    note:"مجاني من غير مفتاح — PNG 1024×1024 في حدود دقيقة. بيشتغل على ZeroGPU وحصته لكل IP، فساعات بيرفض بـ quota" },
-  { id:"aihorde", name:"AI Horde", kind:"api", live:true, mode:"horde",
-    model:"anonymous key",
-    endpoint:"https://aihorde.net/api/v2/generate",
-    note:"مجاني من غير حساب — WebP 512×512، بس بيقف في طابور طويل: من دقايق لحد نص ساعة" },
-  { id:"ovh", name:"OVHcloud Kepler", kind:"api", live:true, mode:"ovh",
-    model:"stable-diffusion-xl-base-v10",
-    endpoint:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/images/generations",
-    note:"مجاني من غير مفتاح — صورة واحدة لكل IP في السنة" },
-  { id:"agnes", name:"Agnes AI", kind:"api", live:true, mode:"agnes",
-    model:"agnes-image-2.5-flash",
-    endpoint:"https://image-lab-api.tom-salawat.workers.dev/",
-    note:"من نفس الـ Worker — مقاس 1K لحد 4K ونِسَب لحد 21:9، حوالي 10 ثواني. مجاني دلوقتي في فترة التجربة (1K ≈ 20 صورة في الدقيقة)" },
-  { id:"zhipu", name:"Zhipu BigModel", kind:"api", live:false, mode:"none",
-    model:"cogview-3-flash",
-    note:"منصة صينية — غالباً هتطلب رقم صيني" },
-  { id:"higgsfield", name:"Higgsfield", kind:"agent", live:false, mode:"none",
-    model:"",
-    note:"عندك حساب، بس الفري بلان مفيهوش رصيد توليد" },
-  { id:"muse", name:"Muse", kind:"agent", live:false, mode:"none",
-    model:"",
-    note:"مفيش API داخل — الشغل من الواجهة بس" }
+ { id:"cloudflare", name:"Cloudflare Workers AI", kind:"api", live:true, mode:"worker",
+ model:"@cf/black-forest-labs/flux-1-schnell",
+ endpoint:"https://image-lab-api.tom-salawat.workers.dev/",
+ note:"6 موديلات، كلهم متجربين بصورة حقيقية — المفتاح محفوظ في Worker، مش في الصفحة. الحصة المجانية 10 آلاف نيورون في اليوم، والليناردو بياكلها بسرعة (صورة واحدة ≈ 1300 نيورون) فخليك على FLUX.1 schnell",
+ models:[
+ { id:"@cf/black-forest-labs/flux-1-schnell", label:"FLUX.1 schnell — الأسرع (افتراضي)" },
+ { id:"@cf/black-forest-labs/flux-2-klein-4b", label:"FLUX.2 klein 4B" },
+ { id:"@cf/black-forest-labs/flux-2-klein-9b", label:"FLUX.2 klein 9B" },
+ { id:"@cf/black-forest-labs/flux-2-dev", label:"FLUX.2 dev — الأدق" },
+ { id:"@cf/leonardo/phoenix-1.0", label:"Leonardo Phoenix 1.0 — PNG · غالي على الحصة" },
+ { id:"@cf/leonardo/lucid-origin", label:"Leonardo Lucid Origin — 1120×1120 · غالي على الحصة" }
+ ] },
+ { id:"pollinations", name:"Pollinations", kind:"api", live:true, mode:"poll",
+ model:"sana",
+ endpoint:"https://image.pollinations.ai/prompt/",
+ note:"مجاني من غير مفتاح — صورة كل 45 ثانية لكل شبكة" },
+ { id:"grexlabs", name:"GrexLabs", kind:"api", live:true, mode:"grex",
+ model:"auto (fallback chain)",
+ endpoint:"https://www.grexlabs.in/api/v1/images/generations",
+ note:"مجاني من غير مفتاح ولا تسجيل — بيولّد WebP 512×512. الحد المكتوب على موقعهم 100 صورة في اليوم لكل IP" },
+ { id:"nebula", name:"Nebula", kind:"api", live:true, mode:"nebula",
+ model:"RealVisXL · preset photo",
+ endpoint:"https://nebula.thetempleofdoom.com/api/v1",
+ note:"مجاني من غير مفتاح — PNG 1024×1024، بياخد 30–60 ثانية. الحد المكتوب 120 صورة في اليوم" },
+ { id:"zimage", name:"Z-Image Turbo · Hugging Face", kind:"api", live:true, mode:"zimage",
+ model:"z-image-turbo",
+ endpoint:"https://mrfakename-z-image-turbo.hf.space/gradio_api/call/generate_image",
+ note:"مجاني من غير مفتاح — PNG 1024×1024 في حدود دقيقة. بيشتغل على ZeroGPU وحصته لكل IP، فساعات بيرفض بـ quota" },
+ { id:"aihorde", name:"AI Horde", kind:"api", live:true, mode:"horde",
+ model:"anonymous key",
+ endpoint:"https://aihorde.net/api/v2/generate",
+ note:"مجاني من غير حساب — WebP 512×512، بس بيقف في طابور طويل: من دقايق لحد نص ساعة" },
+ { id:"ovh", name:"OVHcloud Kepler", kind:"api", live:true, mode:"ovh",
+ model:"stable-diffusion-xl-base-v10",
+ endpoint:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/images/generations",
+ note:"مجاني من غير مفتاح — صورة واحدة لكل IP في السنة" },
+ { id:"agnes", name:"Agnes AI", kind:"api", live:true, mode:"agnes",
+ model:"agnes-image-2.5-flash",
+ endpoint:"https://image-lab-api.tom-salawat.workers.dev/",
+ note:"من نفس الـ Worker — مقاس 1K لحد 4K ونِسَب لحد 21:9، حوالي 10 ثواني. مجاني دلوقتي في فترة التجربة (1K ≈ 20 صورة في الدقيقة)" },
+ { id:"zhipu", name:"Zhipu BigModel", kind:"api", live:false, mode:"none",
+ model:"cogview-3-flash",
+ note:"منصة صينية — غالباً هتطلب رقم صيني" },
+ { id:"higgsfield", name:"Higgsfield", kind:"agent", live:false, mode:"none",
+ model:"",
+ note:"عندك حساب، بس الفري بلان مفيهوش رصيد توليد" },
+ { id:"muse", name:"Muse", kind:"agent", live:false, mode:"none",
+ model:"",
+ note:"مفيش API داخل — الشغل من الواجهة بس" }
 ];
 
 var SUGGEST = [
-  "قطة برتقالي على شباك الصبح، إضاءة ناعمة",
-  "مدينة مصرية قديمة وقت المغرب",
-  "بورتريه بنت بشعر مجعّد، خلفية زرقا",
-  "عربية قديمة واقفة في شارع مطر"
+ "قطة برتقالي على شباك الصبح، إضاءة ناعمة",
+ "مدينة مصرية قديمة وقت المغرب",
+ "بورتريه بنت بشعر مجعّد، خلفية زرقا",
+ "عربية قديمة واقفة في شارع مطر"
 ];
 
 var current = "cloudflare";
@@ -324,141 +324,141 @@ function $(id){ return document.getElementById(id); }
 function byId(id){ for (var i=0;i<PROVIDERS.length;i++){ if (PROVIDERS[i].id===id) return PROVIDERS[i]; } return null; }
 
 function renderProvs(){
-  var api = $("api-provs"), agent = $("agent-provs");
-  api.innerHTML = ""; agent.innerHTML = "";
-  PROVIDERS.forEach(function(p){
-    var el = document.createElement("div");
-    el.className = "prov";
-    el.setAttribute("role","radio");
-    el.setAttribute("aria-disabled", p.live ? "false" : "true");
-    el.setAttribute("aria-checked", (p.id===current && p.live) ? "true" : "false");
-    var tag;
-    if (!p.live) tag = (p.kind === "agent" ? '<span class="tag agent">لسه</span>' : '<span class="tag soon">لسه</span>');
-    else if (p.state === "limited") tag = '<span class="tag soon">محدود دلوقتي</span>';
-    else tag = '<span class="tag live">شغّال</span>';
-    var modelLine = p.model ? '<div class="meta">' + p.model + '</div>' : '';
-    el.innerHTML = '<div class="dot"></div><div><div class="name">' + p.name + tag + '</div>' +
-                   modelLine + '<div class="meta">' + p.note + '</div></div>';
-    el.onclick = function(){
-      if (!p.live) return;
-      current = p.id;
-      renderProvs();
-      syncControls();
-      stopCooldown();
-      setBusy(false);
-      hideMsg();
-    };
-    (p.kind === "api" ? api : agent).appendChild(el);
-  });
+ var api = $("api-provs"), agent = $("agent-provs");
+ api.innerHTML = ""; agent.innerHTML = "";
+ PROVIDERS.forEach(function(p){
+ var el = document.createElement("div");
+ el.className = "prov";
+ el.setAttribute("role","radio");
+ el.setAttribute("aria-disabled", p.live ? "false" : "true");
+ el.setAttribute("aria-checked", (p.id===current && p.live) ? "true" : "false");
+ var tag;
+ if (!p.live) tag = (p.kind === "agent" ? ' لسه ' : ' لسه ');
+ else if (p.state === "limited") tag = ' محدود دلوقتي ';
+ else tag = ' شغّال ';
+ var modelLine = p.model ? ' ' + p.model + ' ' : '';
+ el.innerHTML = ' ' + p.name + tag + ' ' +
+ modelLine + ' ' + p.note + ' ';
+ el.onclick = function(){
+ if (!p.live) return;
+ current = p.id;
+ renderProvs();
+ syncControls();
+ stopCooldown();
+ setBusy(false);
+ hideMsg();
+ };
+ (p.kind === "api" ? api : agent).appendChild(el);
+ });
 }
 
 function syncControls(){
-  var p = byId(current);
-  var sel = $("size");
-  var ms = $("model");
-  var list = (p && p.models) ? p.models : [];
-  if (list.length > 1){
-    ms.innerHTML = "";
-    list.forEach(function(m){
-      var o = document.createElement("option");
-      o.value = m.id;
-      o.textContent = m.label;
-      ms.appendChild(o);
-    });
-    ms.value = p.model;
-    ms.classList.remove("hide");
-  } else {
-    ms.classList.add("hide");
-    ms.innerHTML = "";
-  }
-  if (p && (p.mode === "worker" || p.mode === "agnes" || p.mode === "grex" || p.mode === "nebula" || p.mode === "zimage" || p.mode === "horde")){
-    sel.disabled = true;
-    sel.value = "1024x1024";
-  } else {
-    sel.disabled = false;
-  }
-  $("agnes-row").classList.toggle("hide", !(p && p.mode === "agnes"));
+ var p = byId(current);
+ var sel = $("size");
+ var ms = $("model");
+ var list = (p && p.models) ? p.models : [];
+ if (list.length > 1){
+ ms.innerHTML = "";
+ list.forEach(function(m){
+ var o = document.createElement("option");
+ o.value = m.id;
+ o.textContent = m.label;
+ ms.appendChild(o);
+ });
+ ms.value = p.model;
+ ms.classList.remove("hide");
+ } else {
+ ms.classList.add("hide");
+ ms.innerHTML = "";
+ }
+ if (p && (p.mode === "worker" || p.mode === "agnes" || p.mode === "grex" || p.mode === "nebula" || p.mode === "zimage" || p.mode === "horde")){
+ sel.disabled = true;
+ sel.value = "1024x1024";
+ } else {
+ sel.disabled = false;
+ }
+ $("agnes-row").classList.toggle("hide", !(p && p.mode === "agnes"));
 }
 
 function setTab(t){
-  var api = t === "api";
-  $("tab-api").setAttribute("aria-selected", api ? "true":"false");
-  $("tab-agent").setAttribute("aria-selected", api ? "false":"true");
-  $("view-api").classList.toggle("hide", !api);
-  $("view-agent").classList.toggle("hide", api);
+ var api = t === "api";
+ $("tab-api").setAttribute("aria-selected", api ? "true":"false");
+ $("tab-agent").setAttribute("aria-selected", api ? "false":"true");
+ $("view-api").classList.toggle("hide", !api);
+ $("view-agent").classList.toggle("hide", api);
 }
 
 function renderChips(){
-  var box = $("chips");
-  SUGGEST.forEach(function(s){
-    var c = document.createElement("span");
-    c.className = "chip";
-    c.textContent = s;
-    c.onclick = function(){ $("prompt").value = s; };
-    box.appendChild(c);
-  });
+ var box = $("chips");
+ SUGGEST.forEach(function(s){
+ var c = document.createElement("span");
+ c.className = "chip";
+ c.textContent = s;
+ c.onclick = function(){ $("prompt").value = s; };
+ box.appendChild(c);
+ });
 }
 
 function showMsg(kind, html){
-  var m = $("msg");
-  m.className = "msg on " + kind;
-  m.innerHTML = html;
+ var m = $("msg");
+ m.className = "msg on " + kind;
+ m.innerHTML = html;
 }
 function hideMsg(){ $("msg").className = "msg"; }
 
 function setBusy(on){
-  var b = $("go");
-  b.disabled = on || (cooldownUntil > Date.now());
-  b.classList.toggle("busy", on);
-  $("go-txt").textContent = on ? "بيولّد…" : "ولّد الصورة";
+ var b = $("go");
+ b.disabled = on || (cooldownUntil > Date.now());
+ b.classList.toggle("busy", on);
+ $("go-txt").textContent = on ? "بيولّد…" : "ولّد الصورة";
 }
 
 function setQuota(txt, pct, color){
-  var bar = $("qbar"), t = $("qtxt");
-  if (typeof pct === "number") bar.style.width = Math.max(0, Math.min(100, pct)) + "%";
-  if (color) bar.style.background = color;
-  if (txt) t.textContent = txt;
+ var bar = $("qbar"), t = $("qtxt");
+ if (typeof pct === "number") bar.style.width = Math.max(0, Math.min(100, pct)) + "%";
+ if (color) bar.style.background = color;
+ if (txt) t.textContent = txt;
 }
 
 function stopCooldown(){
-  if (cooldownTimer){ clearInterval(cooldownTimer); cooldownTimer = null; }
-  cooldownUntil = 0;
+ if (cooldownTimer){ clearInterval(cooldownTimer); cooldownTimer = null; }
+ cooldownUntil = 0;
 }
 
 function startCooldown(seconds, label){
-  stopCooldown();
-  var wait = (seconds && !isNaN(seconds) && seconds > 0) ? Math.round(seconds) : 45;
-  var end = Date.now() + wait * 1000;
-  cooldownUntil = end;
-  setBusy(false);
-  var m = $("msg");
-  m.className = "msg on warn";
-  function tick(){
-    var left = Math.ceil((end - Date.now()) / 1000);
-    if (left <= 0){
-      clearInterval(cooldownTimer); cooldownTimer = null; cooldownUntil = 0;
-      m.innerHTML = "<b>خلص الوقت — اضغط ولّد تاني.</b>";
-      setQuota("جاهز", 100, "var(--ok)");
-      setBusy(false);
-      return;
-    }
-    m.innerHTML = "<b>" + label + " قال استنى.</b>" +
-      '<span class="small">باقي <b>' + left + "</b> ثانية وتقدر تولّد صورة تانية. " +
-      "الحصة: صورة كل 45 ثانية لكل شبكة.</span>";
-    setQuota("باقي " + left + " ثانية", (left / wait) * 100, "var(--warn)");
-  }
-  tick();
-  cooldownTimer = setInterval(tick, 1000);
+ stopCooldown();
+ var wait = (seconds && !isNaN(seconds) && seconds > 0) ? Math.round(seconds) : 45;
+ var end = Date.now() + wait * 1000;
+ cooldownUntil = end;
+ setBusy(false);
+ var m = $("msg");
+ m.className = "msg on warn";
+ function tick(){
+ var left = Math.ceil((end - Date.now()) / 1000);
+ if (left <= 0){
+ clearInterval(cooldownTimer); cooldownTimer = null; cooldownUntil = 0;
+ m.innerHTML = " خلص الوقت — اضغط ولّد تاني. ";
+ setQuota("جاهز", 100, "var(--ok)");
+ setBusy(false);
+ return;
+ }
+ m.innerHTML = " " + label + " قال استنى. " +
+ ' باقي ' + left + " ثانية وتقدر تولّد صورة تانية. " +
+ "الحصة: صورة كل 45 ثانية لكل شبكة. ";
+ setQuota("باقي " + left + " ثانية", (left / wait) * 100, "var(--warn)");
+ }
+ tick();
+ cooldownTimer = setInterval(tick, 1000);
 }
 
 function handleNetErr(err){
-  var name = err && err.name ? err.name : "";
-  if (name === "TypeError"){
-    showMsg("err", "<b>الطلب ماقدرش يوصل للسيرفر.</b>" +
-      '<span class="small">غالباً الشبكة قطعت، أو المتصفح منع الطلب. جرّب تاني، ولو فضل كده اكتبلي.</span>');
-  } else {
-    showMsg("err", "حصل خطأ: " + escapeHtml(String(err && err.message ? err.message : err)));
-  }
+ var name = err && err.name ? err.name : "";
+ if (name === "TypeError"){
+ showMsg("err", " الطلب ماقدرش يوصل للسيرفر. " +
+ ' غالباً الشبكة قطعت، أو المتصفح منع الطلب. جرّب تاني، ولو فضل كده اكتبلي. ');
+ } else {
+ showMsg("err", "حصل خطأ: " + escapeHtml(String(err && err.message ? err.message : err)));
+ }
 }
 
 var FO = { list: [], i: 0, note: "", prompt: "" };
@@ -467,793 +467,793 @@ var MODE = "gen";
 var editImg = null;
 
 function setMode(m){
-  MODE = m;
-  $("m-gen").classList.toggle("on", m === "gen");
-  $("m-edit").classList.toggle("on", m === "edit");
-  $("editrow").classList.toggle("hide", m !== "edit");
-  if (m === "edit"){
-    $("prompt").placeholder = "اكتب التغيير اللي عايزه… مثلاً: خليها بالليل ونور أزرق";
-  } else {
-    $("prompt").placeholder = "اكتب اللي عايزه… مثلاً: قطة برتقالي قاعدة على شباك الصبح، إضاءة ناعمة";
-  }
-  hideMsg();
+ MODE = m;
+ $("m-gen").classList.toggle("on", m === "gen");
+ $("m-edit").classList.toggle("on", m === "edit");
+ $("editrow").classList.toggle("hide", m !== "edit");
+ if (m === "edit"){
+ $("prompt").placeholder = "اكتب التغيير اللي عايزه… مثلاً: خليها بالليل ونور أزرق";
+ } else {
+ $("prompt").placeholder = "اكتب اللي عايزه… مثلاً: قطة برتقالي قاعدة على شباك الصبح، إضاءة ناعمة";
+ }
+ hideMsg();
 }
 
 function pickEdit(input){
-  var f = input.files && input.files[0];
-  if (!f) return;
-  var fr = new FileReader();
-  fr.onload = function(){
-    var im = new Image();
-    im.onload = function(){
-      var max = 1024;
-      var w = im.naturalWidth, h = im.naturalHeight;
-      var sc = Math.min(1, max / Math.max(w, h));
-      var cv = document.createElement("canvas");
-      cv.width = Math.max(1, Math.round(w * sc));
-      cv.height = Math.max(1, Math.round(h * sc));
-      cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
-      editImg = cv.toDataURL("image/jpeg", 0.9);
-      $("editname").textContent = f.name + " · " + cv.width + "×" + cv.height;
-      var pv = $("editprev");
-      pv.src = editImg;
-      pv.classList.remove("hide");
-    };
-    im.src = fr.result;
-  };
-  fr.readAsDataURL(f);
+ var f = input.files && input.files[0];
+ if (!f) return;
+ var fr = new FileReader();
+ fr.onload = function(){
+ var im = new Image();
+ im.onload = function(){
+ var max = 1024;
+ var w = im.naturalWidth, h = im.naturalHeight;
+ var sc = Math.min(1, max / Math.max(w, h));
+ var cv = document.createElement("canvas");
+ cv.width = Math.max(1, Math.round(w * sc));
+ cv.height = Math.max(1, Math.round(h * sc));
+ cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+ editImg = cv.toDataURL("image/jpeg", 0.9);
+ $("editname").textContent = f.name + " · " + cv.width + "×" + cv.height;
+ var pv = $("editprev");
+ pv.src = editImg;
+ pv.classList.remove("hide");
+ };
+ im.src = fr.result;
+ };
+ fr.readAsDataURL(f);
 }
 
 function runKontextEdit(prompt){
-  var SPACE = "https://black-forest-labs-flux-1-kontext-dev.hf.space";
-  setBusy(true);
-  setQuota("تعديل صورة · ZeroGPU", 100, "var(--ok)");
-  var started = Date.now();
-  var ctrl = new AbortController();
-  var timer = setTimeout(function(){ ctrl.abort(); }, 240000);
-  var done = false;
-  function stop(){ if (!done){ done = true; clearTimeout(timer); setBusy(false); } }
-  function fail(msg, capacity){
-    stop();
-    var tail = capacity ? " الحصة دي لكل IP وبتخلص — استنى شوية أو جرّب من شبكة تانية." : "";
-    showMsg("err", "<b>Kontext مش قادر يعدّل الصورة</b> — " + escapeHtml(String(msg).slice(0, 220)) + tail);
-  }
-  function poll(id, tries){
-    if (tries > 45) return fail("خد أكتر من 4 دقايق", true);
-    fetch(SPACE + "/gradio_api/call/infer/" + id, { signal: ctrl.signal })
-      .then(function(r){ return r.text(); })
-      .then(function(t){
-        if (/event:\s*error/.test(t)){
-          var em = "error";
-          var m = t.match(/data:\s*(\{[^\n]*\})/);
-          if (m){ try { var ej = JSON.parse(m[1]); em = ej.error || ej.message || em; } catch(e){} }
-          return fail(em, true);
-        }
-        if (/event:\s*complete/.test(t)){
-          var lines = t.split("\n"), payload = null;
-          for (var i = 0; i < lines.length; i++){
-            if (lines[i].indexOf("data:") === 0){ try { payload = JSON.parse(lines[i].slice(5).trim()); } catch(e){} }
-          }
-          var url = null;
-          if (payload){
-            var arr = Array.isArray(payload) ? payload : [payload];
-            for (var k = 0; k < arr.length; k++){
-              var it = arr[k];
-              if (typeof it === "string" && /^https?:/.test(it)){ url = it; break; }
-              if (it && typeof it === "object" && it.url){ url = it.url; break; }
-            }
-          }
-          if (!url) return fail("الرد وصل من غير صورة", false);
-          var secs = ((Date.now() - started) / 1000).toFixed(1);
-          stop();
-          showImage(url, "—", secs, [
-            provLabel("FLUX.1 Kontext · Hugging Face") + " · تعديل صورة",
-            "الوقت: " + secs + " ثانية",
-            '<span class="small">اللينك مؤقت — نزّلها لو عايزها</span>'
-          ], null);
-          return;
-        }
-        setTimeout(function(){ poll(id, tries + 1); }, 2500);
-      }).catch(function(err){
-        if (err && err.name === "AbortError") return fail("خد أكتر من 4 دقايق", true);
-        fail(String(err && err.message ? err.message : err), true);
-      });
-  }
-  fetch(SPACE + "/gradio_api/call/infer", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ data: [ { path: null, url: editImg }, prompt, 0, true, 2.5, 28 ] }),
-    signal: ctrl.signal
-  }).then(function(res){
-    return res.text().then(function(t){ return { res: res, txt: t }; });
-  }).then(function(o){
-    var d = null;
-    try { d = JSON.parse(o.txt); } catch(e){}
-    if (!o.res.ok || !d || !d.event_id){
-      var msg = (d && (d.error || d.detail)) ? String(d.error || d.detail) : ("HTTP " + o.res.status);
-      return fail(msg, isCapacity(o.res.status, msg));
-    }
-    poll(d.event_id, 0);
-  }).catch(function(err){
-    if (err && err.name === "AbortError") return fail("خد أكتر من 4 دقايق", true);
-    fail(String(err && err.message ? err.message : err), true);
-  });
+ var SPACE = "https://black-forest-labs-flux-1-kontext-dev.hf.space";
+ setBusy(true);
+ setQuota("تعديل صورة · ZeroGPU", 100, "var(--ok)");
+ var started = Date.now();
+ var ctrl = new AbortController();
+ var timer = setTimeout(function(){ ctrl.abort(); }, 240000);
+ var done = false;
+ function stop(){ if (!done){ done = true; clearTimeout(timer); setBusy(false); } }
+ function fail(msg, capacity){
+ stop();
+ var tail = capacity ? " الحصة دي لكل IP وبتخلص — استنى شوية أو جرّب من شبكة تانية." : "";
+ showMsg("err", " Kontext مش قادر يعدّل الصورة — " + escapeHtml(String(msg).slice(0, 220)) + tail);
+ }
+ function poll(id, tries){
+ if (tries > 45) return fail("خد أكتر من 4 دقايق", true);
+ fetch(SPACE + "/gradio_api/call/infer/" + id, { signal: ctrl.signal })
+ .then(function(r){ return r.text(); })
+ .then(function(t){
+ if (/event:\s*error/.test(t)){
+ var em = "error";
+ var m = t.match(/data:\s*(\{[^\n]*\})/);
+ if (m){ try { var ej = JSON.parse(m[1]); em = ej.error || ej.message || em; } catch(e){} }
+ return fail(em, true);
+ }
+ if (/event:\s*complete/.test(t)){
+ var lines = t.split("\n"), payload = null;
+ for (var i = 0; i < lines.length; i++){
+ if (lines[i].indexOf("data:") === 0){ try { payload = JSON.parse(lines[i].slice(5).trim()); } catch(e){} }
+ }
+ var url = null;
+ if (payload){
+ var arr = Array.isArray(payload) ? payload : [payload];
+ for (var k = 0; k < arr.length; k++){
+ var it = arr[k];
+ if (typeof it === "string" && /^https?:/.test(it)){ url = it; break; }
+ if (it && typeof it === "object" && it.url){ url = it.url; break; }
+ }
+ }
+ if (!url) return fail("الرد وصل من غير صورة", false);
+ var secs = ((Date.now() - started) / 1000).toFixed(1);
+ stop();
+ showImage(url, "—", secs, [
+ provLabel("FLUX.1 Kontext · Hugging Face") + " · تعديل صورة",
+ "الوقت: " + secs + " ثانية",
+ ' اللينك مؤقت — نزّلها لو عايزها '
+ ], null);
+ return;
+ }
+ setTimeout(function(){ poll(id, tries + 1); }, 2500);
+ }).catch(function(err){
+ if (err && err.name === "AbortError") return fail("خد أكتر من 4 دقايق", true);
+ fail(String(err && err.message ? err.message : err), true);
+ });
+ }
+ fetch(SPACE + "/gradio_api/call/infer", {
+ method: "POST",
+ headers: { "Content-Type": "application/json" },
+ body: JSON.stringify({ data: [ { path: null, url: editImg }, prompt, 0, true, 2.5, 28 ] }),
+ signal: ctrl.signal
+ }).then(function(res){
+ return res.text().then(function(t){ return { res: res, txt: t }; });
+ }).then(function(o){
+ var d = null;
+ try { d = JSON.parse(o.txt); } catch(e){}
+ if (!o.res.ok || !d || !d.event_id){
+ var msg = (d && (d.error || d.detail)) ? String(d.error || d.detail) : ("HTTP " + o.res.status);
+ return fail(msg, isCapacity(o.res.status, msg));
+ }
+ poll(d.event_id, 0);
+ }).catch(function(err){
+ if (err && err.name === "AbortError") return fail("خد أكتر من 4 دقايق", true);
+ fail(String(err && err.message ? err.message : err), true);
+ });
 }
 
 function buildChain(first){
-  var order = ["agnes", "grexlabs", "nebula", "zimage", "pollinations", "ovh", "cloudflare", "aihorde"];
-  var list = [first];
-  for (var i = 0; i < order.length; i++){
-    if (order[i] === first.id) continue;
-    var q = byId(order[i]);
-    if (q && q.live) list.push(q);
-  }
-  return list;
+ var order = ["agnes", "grexlabs", "nebula", "zimage", "pollinations", "ovh", "cloudflare", "aihorde"];
+ var list = [first];
+ for (var i = 0; i < order.length; i++){
+ if (order[i] === first.id) continue;
+ var q = byId(order[i]);
+ if (q && q.live) list.push(q);
+ }
+ return list;
 }
 
 function provLabel(name){
-  return "المزوّد: <b>" + escapeHtml(name) + "</b>" +
-    (FO.note ? ' <span style="opacity:.7">(' + escapeHtml(FO.note) + ")</span>" : "");
+ return "المزوّد: " + escapeHtml(name) + " " +
+ (FO.note ? ' (' + escapeHtml(FO.note) + ") " : "");
 }
 
 function isCapacity(status, text){
-  if (status === 429 || status === 503 || status === 402) return true;
-  return /4006|\b429\b|\b503\b|allocation|rate.?limit|too many|quota|busy|overload|unavailable|capacity|exhaust|neuron|queue.?full|queue is full/i.test(String(text || ""));
+ if (status === 429 || status === 503 || status === 402) return true;
+ return /4006|\b429\b|\b503\b|allocation|rate.?limit|too many|quota|busy|overload|unavailable|capacity|exhaust|neuron|queue.?full|queue is full/i.test(String(text || ""));
 }
 
 function failOrNext(p, detail){
-  if (FO.i + 1 < FO.list.length){
-    var next = FO.list[FO.i + 1];
-    FO.i++;
-    FO.note = (FO.note ? FO.note + " · " : "") + p.name + " مش قادر دلوقتي";
-    setQuota("بجرّب " + next.name + "…", 100, "var(--warn)");
-    showMsg("warn", "<b>" + escapeHtml(p.name) + " مش قادر دلوقتي</b> — " + escapeHtml(String(detail).slice(0, 180)) +
-      '<span class="small">بجرّب <b>' + escapeHtml(next.name) + "</b> تلقائياً، والصورة هتتكتب باسم اللي عملها فعلاً.</span>");
-    setTimeout(runCurrent, 700);
-    return true;
-  }
-  return false;
+ if (FO.i + 1 < FO.list.length){
+ var next = FO.list[FO.i + 1];
+ FO.i++;
+ FO.note = (FO.note ? FO.note + " · " : "") + p.name + " مش قادر دلوقتي";
+ setQuota("بجرّب " + next.name + "…", 100, "var(--warn)");
+ showMsg("warn", " " + escapeHtml(p.name) + " مش قادر دلوقتي — " + escapeHtml(String(detail).slice(0, 180)) +
+ ' بجرّب ' + escapeHtml(next.name) + " تلقائياً، والصورة هتتكتب باسم اللي عملها فعلاً. ");
+ setTimeout(runCurrent, 700);
+ return true;
+ }
+ return false;
 }
 
 function generate(){
-  var p = byId(current);
-  if (!p || !p.live) return;
-  if (cooldownUntil > Date.now()) return;
-  var prompt = $("prompt").value.trim();
-  if (!prompt){
-    showMsg("warn", "اكتب وصف الأول 🙂");
-    $("prompt").focus();
-    return;
-  }
-  hideMsg();
-  stopCooldown();
-  lastPrompt = prompt;
+ var p = byId(current);
+ if (!p || !p.live) return;
+ if (cooldownUntil > Date.now()) return;
+ var prompt = $("prompt").value.trim();
+ if (!prompt){
+ showMsg("warn", "اكتب وصف الأول 🙂");
+ $("prompt").focus();
+ return;
+ }
+ hideMsg();
+ stopCooldown();
+ lastPrompt = prompt;
 
-  if (hasArabic(prompt)){
-    setBusy(true);
-    setQuota("بترجم الوصف للإنجليزي…", 100, "var(--ok)");
-    translateToEnglish(prompt, function(en, via, err){
-      setBusy(false);
-      if (!en){
-        showTrLine("الترجمة مشتغلتش (" + escapeHtml(String(err || "خطأ")) + ") — الوصف هيتبعت عربي زي ما هو، والنتيجة غالباً هتطلع كلام عشوائي.", true);
-        dispatchPrompt(p, prompt);
-        return;
-      }
-      showTrLine('<div class="trhead">الوصف اللي اتبعت فعلاً بالإنجليزي <span class="dimtxt">(ترجمة ' + escapeHtml(via) + ')</span></div><div class="tren" dir="ltr">' + escapeHtml(en) + '</div>');
-      dispatchPrompt(p, en);
-    });
-    return;
-  }
-  showTrLine(null);
-  dispatchPrompt(p, prompt);
+ if (hasArabic(prompt)){
+ setBusy(true);
+ setQuota("بترجم الوصف للإنجليزي…", 100, "var(--ok)");
+ translateToEnglish(prompt, function(en, via, err){
+ setBusy(false);
+ if (!en){
+ showTrLine("الترجمة مشتغلتش (" + escapeHtml(String(err || "خطأ")) + ") — الوصف هيتبعت عربي زي ما هو، والنتيجة غالباً هتطلع كلام عشوائي.", true);
+ dispatchPrompt(p, prompt);
+ return;
+ }
+ showTrLine(' الوصف اللي اتبعت فعلاً بالإنجليزي (ترجمة ' + escapeHtml(via) + ') ' + escapeHtml(en) + ' ');
+ dispatchPrompt(p, en);
+ });
+ return;
+ }
+ showTrLine(null);
+ dispatchPrompt(p, prompt);
 }
 
 function dispatchPrompt(p, prompt){
-  if (MODE === "edit"){
-    if (!editImg){
-      setBusy(false);
-      showMsg("warn", "اختار صورة الأول من «عدّل صورة» فوق.");
-      return;
-    }
-    return runKontextEdit(prompt);
-  }
-  FO.prompt = prompt;
-  FO.list = buildChain(p);
-  FO.i = 0;
-  FO.note = "";
-  runCurrent();
+ if (MODE === "edit"){
+ if (!editImg){
+ setBusy(false);
+ showMsg("warn", "اختار صورة الأول من «عدّل صورة» فوق.");
+ return;
+ }
+ return runKontextEdit(prompt);
+ }
+ FO.prompt = prompt;
+ FO.list = buildChain(p);
+ FO.i = 0;
+ FO.note = "";
+ runCurrent();
 }
 
 function runCurrent(){
-  var p = FO.list[FO.i];
-  var prompt = FO.prompt;
-  setBusy(true);
-  var started = Date.now();
-  var size = $("size").value;
-  var dims = size.split("x");
+ var p = FO.list[FO.i];
+ var prompt = FO.prompt;
+ setBusy(true);
+ var started = Date.now();
+ var size = $("size").value;
+ var dims = size.split("x");
 
-  if (p.mode === "worker") return runWorker(p, prompt, started, $("model").value || p.model);
-  if (p.mode === "agnes") return runAgnes(p, prompt, started);
-  if (p.mode === "poll") return runPoll(p, prompt, dims, started);
-  if (p.mode === "ovh") return runOvh(p, prompt, size, started);
-  if (p.mode === "grex") return runGrex(p, prompt, started);
-  if (p.mode === "nebula") return runNebula(p, prompt, started);
-  if (p.mode === "zimage") return runZimage(p, prompt, started);
-  if (p.mode === "horde") return runHorde(p, prompt, started);
+ if (p.mode === "worker") return runWorker(p, prompt, started, $("model").value || p.model);
+ if (p.mode === "agnes") return runAgnes(p, prompt, started);
+ if (p.mode === "poll") return runPoll(p, prompt, dims, started);
+ if (p.mode === "ovh") return runOvh(p, prompt, size, started);
+ if (p.mode === "grex") return runGrex(p, prompt, started);
+ if (p.mode === "nebula") return runNebula(p, prompt, started);
+ if (p.mode === "zimage") return runZimage(p, prompt, started);
+ if (p.mode === "horde") return runHorde(p, prompt, started);
 }
 
 function hasArabic(s){
-  return /[\u0600-\u06FF]/.test(s);
+ return /[\u0600-\u06FF]/.test(s);
 }
 
 function showTrLine(html, bad){
-  var el = $("trline");
-  if (!el) return;
-  if (!html){ el.classList.add("hide"); el.innerHTML = ""; return; }
-  el.classList.remove("hide");
-  el.classList.toggle("bad", !!bad);
-  el.innerHTML = html;
+ var el = $("trline");
+ if (!el) return;
+ if (!html){ el.classList.add("hide"); el.innerHTML = ""; return; }
+ el.classList.remove("hide");
+ el.classList.toggle("bad", !!bad);
+ el.innerHTML = html;
 }
 
 function translateToEnglish(text, cb){
-  var q = encodeURIComponent(text.slice(0, 480));
-  fetch("https://api.mymemory.translated.net/get?q=" + q + "&langpair=ar|en")
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-      var t = d && d.responseData ? d.responseData.translatedText : null;
-      if (d && d.quotaFinished) return viaGoogle(text, cb, "MyMemory خلص حصته النهاردة");
-      if (!t || /MYMEMORY WARNING/i.test(t) || /QUERY LENGTH LIMIT/i.test(t)) return viaGoogle(text, cb, "MyMemory رفض الطلب");
-      cb(t, "MyMemory", null);
-    })
-    .catch(function(){ viaGoogle(text, cb, null); });
+ var q = encodeURIComponent(text.slice(0, 480));
+ fetch("https://api.mymemory.translated.net/get?q=" + q + "&langpair=ar|en")
+ .then(function(r){ return r.json(); })
+ .then(function(d){
+ var t = d && d.responseData ? d.responseData.translatedText : null;
+ if (d && d.quotaFinished) return viaGoogle(text, cb, "MyMemory خلص حصته النهاردة");
+ if (!t || /MYMEMORY WARNING/i.test(t) || /QUERY LENGTH LIMIT/i.test(t)) return viaGoogle(text, cb, "MyMemory رفض الطلب");
+ cb(t, "MyMemory", null);
+ })
+ .catch(function(){ viaGoogle(text, cb, null); });
 }
 
 function viaGoogle(text, cb, why){
-  var q = encodeURIComponent(text.slice(0, 900));
-  fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl=en&dt=t&q=" + q)
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-      var out = "";
-      if (d && d[0] && d[0].length){
-        for (var i = 0; i < d[0].length; i++){ if (d[0][i] && d[0][i][0]) out += d[0][i][0]; }
-      }
-      if (!out) throw new Error("empty");
-      cb(out, "Google", null);
-    })
-    .catch(function(){ cb(null, null, why || "مفيش مترجم رد"); });
+ var q = encodeURIComponent(text.slice(0, 900));
+ fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl=en&dt=t&q=" + q)
+ .then(function(r){ return r.json(); })
+ .then(function(d){
+ var out = "";
+ if (d && d[0] && d[0].length){
+ for (var i = 0; i < d[0].length; i++){ if (d[0][i] && d[0][i][0]) out += d[0][i][0]; }
+ }
+ if (!out) throw new Error("empty");
+ cb(out, "Google", null);
+ })
+ .catch(function(){ cb(null, null, why || "مفيش مترجم رد"); });
 }
 
 function runWorker(p, prompt, started, model){
-  setQuota("بلا حدود", 100, "var(--ok)");
-  var ctrl = new AbortController();
-  var timer = setTimeout(function(){ ctrl.abort(); }, 60000);
-  fetch(p.endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ prompt: prompt, model: model }),
-    signal: ctrl.signal
-  }).then(function(res){
-    return res.text().then(function(t){ return { res: res, txt: t }; });
-  }).then(function(o){
-    clearTimeout(timer);
-    var secs = ((Date.now() - started) / 1000).toFixed(1);
-    var d = null;
-    try { d = JSON.parse(o.txt); } catch(e){}
-    if (!o.res.ok){
-      var code = d && d.error ? String(d.error) : ("HTTP " + o.res.status);
-      var detail = d && d.detail ? String(d.detail) : "";
-      if (isCapacity(o.res.status, code + " " + detail) && failOrNext(p, code + (detail ? " — " + detail : ""))) return;
-      var extra = "";
-      if (d && d.models && d.models.length){
-        extra = '<span class="small">الموديلات المتاحة: ' + escapeHtml(d.models.join(" · ")) + "</span>";
-      }
-      showMsg("err", "<b>" + escapeHtml(code) + (detail ? " — " + escapeHtml(detail) : "") +
-        "</b><span class=\"small\">الـ Worker رفض الطلب (" + o.res.status + "). مش بنبدّل موديل من غير ما تقول.</span>" + extra);
-      return;
-    }
-    if (!d || !d.image){
-      showMsg("err", "الرد وصل بس مفيهوش صورة. شكل الرد اتغيّر — محتاج نظرة.");
-      return;
-    }
-    showImage("data:" + (d.mime || "image/jpeg") + ";base64," + d.image, "—", secs, [
-      provLabel("Cloudflare Workers AI") + " · الموديل: <b>" + escapeHtml(d.model || model) + "</b>",
-      "الوقت: " + secs + " ثانية (السيرفر: " + (d.ms || "?") + " ms)"
-    ], null);
-  }).catch(function(err){
-    clearTimeout(timer);
-    if (err && err.name === "AbortError"){
-      showMsg("err", "<b>السيرفر خد أكتر من 60 ثانية.</b>" +
-        '<span class="small">مش معلّق عندك — جرّب موديل أسرع زي FLUX.1 schnell.</span>');
-    } else handleNetErr(err);
-  }).then(function(){ setBusy(false); });
+ setQuota("بلا حدود", 100, "var(--ok)");
+ var ctrl = new AbortController();
+ var timer = setTimeout(function(){ ctrl.abort(); }, 60000);
+ fetch(p.endpoint, {
+ method: "POST",
+ headers: { "Content-Type": "application/json" },
+ body: JSON.stringify({ prompt: prompt, model: model }),
+ signal: ctrl.signal
+ }).then(function(res){
+ return res.text().then(function(t){ return { res: res, txt: t }; });
+ }).then(function(o){
+ clearTimeout(timer);
+ var secs = ((Date.now() - started) / 1000).toFixed(1);
+ var d = null;
+ try { d = JSON.parse(o.txt); } catch(e){}
+ if (!o.res.ok){
+ var code = d && d.error ? String(d.error) : ("HTTP " + o.res.status);
+ var detail = d && d.detail ? String(d.detail) : "";
+ if (isCapacity(o.res.status, code + " " + detail) && failOrNext(p, code + (detail ? " — " + detail : ""))) return;
+ var extra = "";
+ if (d && d.models && d.models.length){
+ extra = ' الموديلات المتاحة: ' + escapeHtml(d.models.join(" · ")) + " ";
+ }
+ showMsg("err", " " + escapeHtml(code) + (detail ? " — " + escapeHtml(detail) : "") +
+ " الـ Worker رفض الطلب (" + o.res.status + "). مش بنبدّل موديل من غير ما تقول. " + extra);
+ return;
+ }
+ if (!d || !d.image){
+ showMsg("err", "الرد وصل بس مفيهوش صورة. شكل الرد اتغيّر — محتاج نظرة.");
+ return;
+ }
+ showImage("data:" + (d.mime || "image/jpeg") + ";base64," + d.image, "—", secs, [
+ provLabel("Cloudflare Workers AI") + " · الموديل: " + escapeHtml(d.model || model) + " ",
+ "الوقت: " + secs + " ثانية (السيرفر: " + (d.ms || "?") + " ms)"
+ ], null);
+ }).catch(function(err){
+ clearTimeout(timer);
+ if (err && err.name === "AbortError"){
+ showMsg("err", " السيرفر خد أكتر من 60 ثانية. " +
+ ' مش معلّق عندك — جرّب موديل أسرع زي FLUX.1 schnell. ');
+ } else handleNetErr(err);
+ }).then(function(){ setBusy(false); });
 }
 
 function runAgnes(p, prompt, started){
-  var size = $("ag-size").value, ratio = $("ag-ratio").value;
-  setQuota("مقاس " + size + " · نسبة " + ratio, 100, "var(--ok)");
-  var ctrl = new AbortController();
-  var timer = setTimeout(function(){ ctrl.abort(); }, 60000);
-  fetch(p.endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ provider: "agnes", prompt: prompt, size: size, ratio: ratio }),
-    signal: ctrl.signal
-  }).then(function(res){
-    return res.text().then(function(t){ return { res: res, txt: t }; });
-  }).then(function(o){
-    clearTimeout(timer);
-    var secs = ((Date.now() - started) / 1000).toFixed(1);
-    var d = null;
-    try { d = JSON.parse(o.txt); } catch(e){}
-    if (!o.res.ok){
-      var detail = (d && (d.detail || d.error)) ? String(d.detail || d.error) : ("HTTP " + o.res.status);
-      if (isCapacity(o.res.status, detail) && failOrNext(p, "Agnes — " + detail)) return;
-      var hint = "";
-      if (detail.indexOf("429") >= 0) hint = '<span class="small">ده مش عيب في الصفحة — Agnes نفسها رافضة الطلبات دلوقتي. جرّب تاني بعد شوية.</span>';
-      else if (detail.indexOf("agnes_key_missing") >= 0) hint = '<span class="small">المفتاح مش متظبط في الـ Worker.</span>';
-      showMsg("err", "<b>Agnes رجّع خطأ " + o.res.status + "</b> — " + escapeHtml(detail) + hint);
-      return;
-    }
-    if (!d || !d.image){
-      showMsg("err", "الرد وصل بس مفيهوش صورة. شكل الرد اتغيّر — محتاج نظرة.");
-      return;
-    }
-    showImage("data:" + (d.mime || "image/png") + ";base64," + d.image, size + " " + ratio, secs, [
-      provLabel("Agnes AI") + " · الموديل: <b>" + (d.model || p.model) + "</b>",
-      "المقاس: " + size + " · النسبة: " + ratio,
-      "الوقت: " + secs + " ثانية"
-    ], null);
-  }).catch(function(err){
-    clearTimeout(timer);
-    if (err && err.name === "AbortError"){
-      showMsg("err", "<b>Agnes خدت أكتر من 60 ثانية.</b>" +
-        '<span class="small">مش معلّق عندك — السيرفر بطيء. جرّب تاني.</span>');
-    } else handleNetErr(err);
-  }).then(function(){ setBusy(false); });
+ var size = $("ag-size").value, ratio = $("ag-ratio").value;
+ setQuota("مقاس " + size + " · نسبة " + ratio, 100, "var(--ok)");
+ var ctrl = new AbortController();
+ var timer = setTimeout(function(){ ctrl.abort(); }, 60000);
+ fetch(p.endpoint, {
+ method: "POST",
+ headers: { "Content-Type": "application/json" },
+ body: JSON.stringify({ provider: "agnes", prompt: prompt, size: size, ratio: ratio }),
+ signal: ctrl.signal
+ }).then(function(res){
+ return res.text().then(function(t){ return { res: res, txt: t }; });
+ }).then(function(o){
+ clearTimeout(timer);
+ var secs = ((Date.now() - started) / 1000).toFixed(1);
+ var d = null;
+ try { d = JSON.parse(o.txt); } catch(e){}
+ if (!o.res.ok){
+ var detail = (d && (d.detail || d.error)) ? String(d.detail || d.error) : ("HTTP " + o.res.status);
+ if (isCapacity(o.res.status, detail) && failOrNext(p, "Agnes — " + detail)) return;
+ var hint = "";
+ if (detail.indexOf("429") >= 0) hint = ' ده مش عيب في الصفحة — Agnes نفسها رافضة الطلبات دلوقتي. جرّب تاني بعد شوية. ';
+ else if (detail.indexOf("agnes_key_missing") >= 0) hint = ' المفتاح مش متظبط في الـ Worker. ';
+ showMsg("err", " Agnes رجّع خطأ " + o.res.status + " — " + escapeHtml(detail) + hint);
+ return;
+ }
+ if (!d || !d.image){
+ showMsg("err", "الرد وصل بس مفيهوش صورة. شكل الرد اتغيّر — محتاج نظرة.");
+ return;
+ }
+ showImage("data:" + (d.mime || "image/png") + ";base64," + d.image, size + " " + ratio, secs, [
+ provLabel("Agnes AI") + " · الموديل: " + (d.model || p.model) + " ",
+ "المقاس: " + size + " · النسبة: " + ratio,
+ "الوقت: " + secs + " ثانية"
+ ], null);
+ }).catch(function(err){
+ clearTimeout(timer);
+ if (err && err.name === "AbortError"){
+ showMsg("err", " Agnes خدت أكتر من 60 ثانية. " +
+ ' مش معلّق عندك — السيرفر بطيء. جرّب تاني. ');
+ } else handleNetErr(err);
+ }).then(function(){ setBusy(false); });
 }
 
 function runGrex(p, prompt, started){
-  setQuota("حد مكتوب: 100 صورة/يوم لكل IP", 100, "var(--ok)");
-  var ctrl = new AbortController();
-  var timer = setTimeout(function(){ ctrl.abort(); }, 90000);
-  fetch(p.endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ prompt: prompt, n: 1, size: "1024x1024", response_format: "b64_json" }),
-    signal: ctrl.signal
-  }).then(function(res){
-    return res.text().then(function(t){ return { res: res, txt: t }; });
-  }).then(function(o){
-    clearTimeout(timer);
-    var secs = ((Date.now() - started) / 1000).toFixed(1);
-    var d = null;
-    try { d = JSON.parse(o.txt); } catch(e){}
-    if (!o.res.ok){
-      var m = "HTTP " + o.res.status;
-      if (d && d.error){
-        m = (typeof d.error === "string") ? d.error : (d.error.message || d.error.code || m);
-      }
-      if (isCapacity(o.res.status, m) && failOrNext(p, "GrexLabs — " + m)) return;
-      showMsg("err", "<b>GrexLabs رجّع خطأ " + o.res.status + "</b> — " + escapeHtml(String(m)) +
-        '<span class="small">ده رد السيرفر نفسه، ومفيش مزوّد تاني قدر ياخد الطلب.</span>');
-      return;
-    }
-    var item = d && d.data && d.data[0];
-    if (!item || !item.b64_json){
-      showMsg("err", "الرد وصل بس مفيهوش صورة. شكل الرد اتغيّر — محتاج نظرة.");
-      return;
-    }
-    showImage("data:image/webp;base64," + item.b64_json, "512×512", secs, [
-      provLabel("GrexLabs") + (d.provider ? " · ولّد فعلاً: <b>" + escapeHtml(String(d.provider)) + "</b>" : ""),
-      "الوقت: " + secs + " ثانية"
-    ], null);
-  }).catch(function(err){
-    clearTimeout(timer);
-    if (err && err.name === "AbortError"){
-      showMsg("err", "<b>GrexLabs خد أكتر من 90 ثانية.</b>");
-    } else handleNetErr(err);
-  }).then(function(){ setBusy(false); });
+ setQuota("حد مكتوب: 100 صورة/يوم لكل IP", 100, "var(--ok)");
+ var ctrl = new AbortController();
+ var timer = setTimeout(function(){ ctrl.abort(); }, 90000);
+ fetch(p.endpoint, {
+ method: "POST",
+ headers: { "Content-Type": "application/json" },
+ body: JSON.stringify({ prompt: prompt, n: 1, size: "1024x1024", response_format: "b64_json" }),
+ signal: ctrl.signal
+ }).then(function(res){
+ return res.text().then(function(t){ return { res: res, txt: t }; });
+ }).then(function(o){
+ clearTimeout(timer);
+ var secs = ((Date.now() - started) / 1000).toFixed(1);
+ var d = null;
+ try { d = JSON.parse(o.txt); } catch(e){}
+ if (!o.res.ok){
+ var m = "HTTP " + o.res.status;
+ if (d && d.error){
+ m = (typeof d.error === "string") ? d.error : (d.error.message || d.error.code || m);
+ }
+ if (isCapacity(o.res.status, m) && failOrNext(p, "GrexLabs — " + m)) return;
+ showMsg("err", " GrexLabs رجّع خطأ " + o.res.status + " — " + escapeHtml(String(m)) +
+ ' ده رد السيرفر نفسه، ومفيش مزوّد تاني قدر ياخد الطلب. ');
+ return;
+ }
+ var item = d && d.data && d.data[0];
+ if (!item || !item.b64_json){
+ showMsg("err", "الرد وصل بس مفيهوش صورة. شكل الرد اتغيّر — محتاج نظرة.");
+ return;
+ }
+ showImage("data:image/webp;base64," + item.b64_json, "512×512", secs, [
+ provLabel("GrexLabs") + (d.provider ? " · ولّد فعلاً: " + escapeHtml(String(d.provider)) + " " : ""),
+ "الوقت: " + secs + " ثانية"
+ ], null);
+ }).catch(function(err){
+ clearTimeout(timer);
+ if (err && err.name === "AbortError"){
+ showMsg("err", " GrexLabs خد أكتر من 90 ثانية. ");
+ } else handleNetErr(err);
+ }).then(function(){ setBusy(false); });
 }
 
 function runNebula(p, prompt, started){
-  setQuota("حد مكتوب: 120 صورة/يوم · 6 في الدقيقة", 100, "var(--ok)");
-  var ctrl = new AbortController();
-  var timer = setTimeout(function(){ ctrl.abort(); }, 180000);
-  var done = false;
-  function stop(){ if (!done){ done = true; clearTimeout(timer); setBusy(false); } }
-  function pollJob(id, tries){
-    if (tries > 30){
-      stop();
-      showMsg("err", "<b>Nebula خدت أكتر من 3 دقايق.</b><span class=\"small\">الطابور عندهم واقف — جرّب تاني بعد شوية.</span>");
-      return;
-    }
-    fetch(p.endpoint + "/jobs/" + id + "?wait=25", { signal: ctrl.signal })
-      .then(function(r){ return r.text(); })
-      .then(function(t){
-        var d = null;
-        try { d = JSON.parse(t); } catch(e){}
-        if (d && d.status === "done" && d.image_url){
-          var secs = ((Date.now() - started) / 1000).toFixed(1);
-          stop();
-          showImage(d.image_url, (d.width || "?") + "×" + (d.height || "?"), secs, [
-            provLabel("Nebula") + " · preset: <b>photo</b>",
-            "الوقت الكلي: " + secs + " ثانية"
-          ], (typeof d.seed === "number") ? d.seed : null);
-          return;
-        }
-        if (d && d.status === "failed"){
-          stop();
-          var em = d.error ? (d.error.message || d.error.code || "failed") : "failed";
-          if (isCapacity(0, em) && failOrNext(p, "Nebula — " + em)) return;
-          showMsg("err", "<b>Nebula رفضت الطلب</b> — " + escapeHtml(String(em)));
-          return;
-        }
-        setTimeout(function(){ pollJob(id, tries + 1); }, 4000);
-      }).catch(function(err){ stop(); handleNetErr(err); });
-  }
-  var form = new URLSearchParams();
-  form.set("prompt", prompt);
-  form.set("preset", "photo");
-  form.set("wait", "false");
-  fetch(p.endpoint + "/generate", {
-    method: "POST",
-    body: form,
-    signal: ctrl.signal
-  }).then(function(res){
-    return res.text().then(function(t){ return { res: res, txt: t }; });
-  }).then(function(o){
-    var d = null;
-    try { d = JSON.parse(o.txt); } catch(e){}
-    if (!o.res.ok){
-      stop();
-      var m = "HTTP " + o.res.status;
-      if (d && d.error){ m = d.error.message || d.error.code || m; }
-      if (isCapacity(o.res.status, m) && failOrNext(p, "Nebula — " + m)) return;
-      showMsg("err", "<b>Nebula رجّع " + o.res.status + "</b> — " + escapeHtml(String(m)));
-      return;
-    }
-    if (!d || !d.job_id){
-      stop();
-      showMsg("err", "الرد وصل بس مفيهوش رقم شغل (job_id) — شكل الرد اتغيّر.");
-      return;
-    }
-    pollJob(d.job_id, 0);
-  }).catch(function(err){
-    stop();
-    if (err && err.name === "AbortError"){
-      showMsg("err", "<b>Nebula خد أكتر من 3 دقايق.</b>");
-    } else handleNetErr(err);
-  });
+ setQuota("حد مكتوب: 120 صورة/يوم · 6 في الدقيقة", 100, "var(--ok)");
+ var ctrl = new AbortController();
+ var timer = setTimeout(function(){ ctrl.abort(); }, 180000);
+ var done = false;
+ function stop(){ if (!done){ done = true; clearTimeout(timer); setBusy(false); } }
+ function pollJob(id, tries){
+ if (tries > 30){
+ stop();
+ showMsg("err", " Nebula خدت أكتر من 3 دقايق. الطابور عندهم واقف — جرّب تاني بعد شوية. ");
+ return;
+ }
+ fetch(p.endpoint + "/jobs/" + id + "?wait=25", { signal: ctrl.signal })
+ .then(function(r){ return r.text(); })
+ .then(function(t){
+ var d = null;
+ try { d = JSON.parse(t); } catch(e){}
+ if (d && d.status === "done" && d.image_url){
+ var secs = ((Date.now() - started) / 1000).toFixed(1);
+ stop();
+ showImage(d.image_url, (d.width || "?") + "×" + (d.height || "?"), secs, [
+ provLabel("Nebula") + " · preset: photo ",
+ "الوقت الكلي: " + secs + " ثانية"
+ ], (typeof d.seed === "number") ? d.seed : null);
+ return;
+ }
+ if (d && d.status === "failed"){
+ stop();
+ var em = d.error ? (d.error.message || d.error.code || "failed") : "failed";
+ if (isCapacity(0, em) && failOrNext(p, "Nebula — " + em)) return;
+ showMsg("err", " Nebula رفضت الطلب — " + escapeHtml(String(em)));
+ return;
+ }
+ setTimeout(function(){ pollJob(id, tries + 1); }, 4000);
+ }).catch(function(err){ stop(); handleNetErr(err); });
+ }
+ var form = new URLSearchParams();
+ form.set("prompt", prompt);
+ form.set("preset", "photo");
+ form.set("wait", "false");
+ fetch(p.endpoint + "/generate", {
+ method: "POST",
+ body: form,
+ signal: ctrl.signal
+ }).then(function(res){
+ return res.text().then(function(t){ return { res: res, txt: t }; });
+ }).then(function(o){
+ var d = null;
+ try { d = JSON.parse(o.txt); } catch(e){}
+ if (!o.res.ok){
+ stop();
+ var m = "HTTP " + o.res.status;
+ if (d && d.error){ m = d.error.message || d.error.code || m; }
+ if (isCapacity(o.res.status, m) && failOrNext(p, "Nebula — " + m)) return;
+ showMsg("err", " Nebula رجّع " + o.res.status + " — " + escapeHtml(String(m)));
+ return;
+ }
+ if (!d || !d.job_id){
+ stop();
+ showMsg("err", "الرد وصل بس مفيهوش رقم شغل (job_id) — شكل الرد اتغيّر.");
+ return;
+ }
+ pollJob(d.job_id, 0);
+ }).catch(function(err){
+ stop();
+ if (err && err.name === "AbortError"){
+ showMsg("err", " Nebula خد أكتر من 3 دقايق. ");
+ } else handleNetErr(err);
+ });
 }
 
 function runZimage(p, prompt, started){
-  setQuota("Z-Image · ZeroGPU", 100, "var(--ok)");
-  var ctrl = new AbortController();
-  var timer = setTimeout(function(){ ctrl.abort(); }, 240000);
-  var done = false;
-  function stop(){ if (!done){ done = true; clearTimeout(timer); setBusy(false); } }
-  function fail(msg, capacity){
-    stop();
-    if (capacity && failOrNext(p, "Z-Image — " + msg)) return;
-    showMsg("err", "<b>Z-Image مش قادر يعمل الصورة</b> — " + escapeHtml(String(msg).slice(0, 220)));
-  }
-  function pollZ(id, tries){
-    if (tries > 40) return fail("خد أكتر من 4 دقايق", true);
-    fetch(p.endpoint + "/" + id, { signal: ctrl.signal })
-      .then(function(r){ return r.text(); })
-      .then(function(t){
-        var isErr = /event:\s*error/.test(t);
-        var isDone = /event:\s*complete/.test(t);
-        if (isErr){
-          var em = "error";
-          var m = t.match(/data:\s*(\{[^\n]*\})/);
-          if (m){ try { var ej = JSON.parse(m[1]); em = ej.error || ej.message || em; } catch(e){} }
-          return fail(em, isCapacity(0, em));
-        }
-        if (isDone){
-          var lines = t.split("\n");
-          var payload = null;
-          for (var i = 0; i < lines.length; i++){
-            if (lines[i].indexOf("data:") === 0){
-              try { payload = JSON.parse(lines[i].slice(5).trim()); } catch(e){}
-            }
-          }
-          var url = null;
-          if (payload){
-            var arr = Array.isArray(payload) ? payload : [payload];
-            for (var k = 0; k < arr.length; k++){
-              var it = arr[k];
-              if (typeof it === "string" && /^https?:/.test(it)) { url = it; break; }
-              if (it && typeof it === "object"){
-                if (it.url) { url = it.url; break; }
-                if (it.path) { url = p.endpoint.replace("/gradio_api/call/generate_image", "/gradio_api/file=") + it.path; break; }
-              }
-            }
-          }
-          if (!url) return fail("الرد وصل من غير لينك صورة", false);
-          var secs = ((Date.now() - started) / 1000).toFixed(1);
-          stop();
-          showImage(url, "1024×1024", secs, [
-            provLabel("Z-Image Turbo · Hugging Face") + " · خطوات: <b>8</b>",
-            "الوقت: " + secs + " ثانية"
-          ], null);
-          return;
-        }
-        setTimeout(function(){ pollZ(id, tries + 1); }, 2500);
-      }).catch(function(err){
-        if (err && err.name === "AbortError") return fail("خد أكتر من 4 دقايق", true);
-        fail(String(err && err.message ? err.message : err), true);
-      });
-  }
-  fetch(p.endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ data: [prompt, 1024, 1024, 8, 0, true] }),
-    signal: ctrl.signal
-  }).then(function(res){
-    return res.text().then(function(t){ return { res: res, txt: t }; });
-  }).then(function(o){
-    var d = null;
-    try { d = JSON.parse(o.txt); } catch(e){}
-    if (!o.res.ok || !d || !d.event_id){
-      var msg = (d && (d.error || d.detail)) ? String(d.error || d.detail) : ("HTTP " + o.res.status);
-      return fail(msg, isCapacity(o.res.status, msg));
-    }
-    pollZ(d.event_id, 0);
-  }).catch(function(err){
-    if (err && err.name === "AbortError") return fail("خد أكتر من 4 دقايق", true);
-    fail(String(err && err.message ? err.message : err), true);
-  });
+ setQuota("Z-Image · ZeroGPU", 100, "var(--ok)");
+ var ctrl = new AbortController();
+ var timer = setTimeout(function(){ ctrl.abort(); }, 240000);
+ var done = false;
+ function stop(){ if (!done){ done = true; clearTimeout(timer); setBusy(false); } }
+ function fail(msg, capacity){
+ stop();
+ if (capacity && failOrNext(p, "Z-Image — " + msg)) return;
+ showMsg("err", " Z-Image مش قادر يعمل الصورة — " + escapeHtml(String(msg).slice(0, 220)));
+ }
+ function pollZ(id, tries){
+ if (tries > 40) return fail("خد أكتر من 4 دقايق", true);
+ fetch(p.endpoint + "/" + id, { signal: ctrl.signal })
+ .then(function(r){ return r.text(); })
+ .then(function(t){
+ var isErr = /event:\s*error/.test(t);
+ var isDone = /event:\s*complete/.test(t);
+ if (isErr){
+ var em = "error";
+ var m = t.match(/data:\s*(\{[^\n]*\})/);
+ if (m){ try { var ej = JSON.parse(m[1]); em = ej.error || ej.message || em; } catch(e){} }
+ return fail(em, isCapacity(0, em));
+ }
+ if (isDone){
+ var lines = t.split("\n");
+ var payload = null;
+ for (var i = 0; i < lines.length; i++){
+ if (lines[i].indexOf("data:") === 0){
+ try { payload = JSON.parse(lines[i].slice(5).trim()); } catch(e){}
+ }
+ }
+ var url = null;
+ if (payload){
+ var arr = Array.isArray(payload) ? payload : [payload];
+ for (var k = 0; k < arr.length; k++){
+ var it = arr[k];
+ if (typeof it === "string" && /^https?:/.test(it)) { url = it; break; }
+ if (it && typeof it === "object"){
+ if (it.url) { url = it.url; break; }
+ if (it.path) { url = p.endpoint.replace("/gradio_api/call/generate_image", "/gradio_api/file=") + it.path; break; }
+ }
+ }
+ }
+ if (!url) return fail("الرد وصل من غير لينك صورة", false);
+ var secs = ((Date.now() - started) / 1000).toFixed(1);
+ stop();
+ showImage(url, "1024×1024", secs, [
+ provLabel("Z-Image Turbo · Hugging Face") + " · خطوات: 8 ",
+ "الوقت: " + secs + " ثانية"
+ ], null);
+ return;
+ }
+ setTimeout(function(){ pollZ(id, tries + 1); }, 2500);
+ }).catch(function(err){
+ if (err && err.name === "AbortError") return fail("خد أكتر من 4 دقايق", true);
+ fail(String(err && err.message ? err.message : err), true);
+ });
+ }
+ fetch(p.endpoint, {
+ method: "POST",
+ headers: { "Content-Type": "application/json" },
+ body: JSON.stringify({ data: [prompt, 1024, 1024, 8, 0, true] }),
+ signal: ctrl.signal
+ }).then(function(res){
+ return res.text().then(function(t){ return { res: res, txt: t }; });
+ }).then(function(o){
+ var d = null;
+ try { d = JSON.parse(o.txt); } catch(e){}
+ if (!o.res.ok || !d || !d.event_id){
+ var msg = (d && (d.error || d.detail)) ? String(d.error || d.detail) : ("HTTP " + o.res.status);
+ return fail(msg, isCapacity(o.res.status, msg));
+ }
+ pollZ(d.event_id, 0);
+ }).catch(function(err){
+ if (err && err.name === "AbortError") return fail("خد أكتر من 4 دقايق", true);
+ fail(String(err && err.message ? err.message : err), true);
+ });
 }
 
 function runHorde(p, prompt, started){
-  setQuota("AI Horde · طابور طويل", 100, "var(--warn)");
-  var ctrl = new AbortController();
-  var timer = setTimeout(function(){ ctrl.abort(); }, 60 * 60000);
-  var done = false;
-  function stop(){ if (!done){ done = true; clearTimeout(timer); setBusy(false); } }
-  function fail(msg, capacity){
-    stop();
-    if (capacity && failOrNext(p, "AI Horde — " + msg)) return;
-    showMsg("err", "<b>AI Horde مش قادر</b> — " + escapeHtml(String(msg).slice(0, 220)));
-  }
-  function pollCheck(id, tries){
-    if (tries > 400) return fail("خد أكتر من 40 دقيقة", true);
-    fetch("https://aihorde.net/api/v2/generate/check/" + id, { signal: ctrl.signal })
-      .then(function(r){ return r.json(); })
-      .then(function(c){
-        var el = Math.round((Date.now() - started) / 1000);
-        if (c && c.done) return fetchStatus(id);
-        if (c && c.faulted) return fail("الطلب فشل عندهم (faulted)", true);
-        var pos = (c && typeof c.queue_position === "number") ? c.queue_position : null;
-        var wait = (c && typeof c.wait_time === "number") ? c.wait_time : null;
-        showMsg("warn", "<b>AI Horde بيشتغل في طابور — مش معلّق.</b>" +
-          '<span class="small">' +
-          (pos !== null ? "مكانك في الطابور: <b>" + pos + "</b> · " : "") +
-          (wait !== null ? "متوقع حوالي <b>" + fmtWait(wait) + "</b> · " : "") +
-          "عدّى " + el + " ثانية. سيب الصفحة مفتوحة وهو هيكمّل لوحده.</span>");
-        setQuota("في الطابور" + (pos !== null ? ": " + pos : "") + (wait !== null ? " · ~" + fmtWait(wait) : ""), 100, "var(--warn)");
-        setTimeout(function(){ pollCheck(id, tries + 1); }, 6000);
-      }).catch(function(err){
-        if (err && err.name === "AbortError") return fail("خد أكتر من 40 دقيقة", true);
-        fail(String(err && err.message ? err.message : err), true);
-      });
-  }
-  function fetchStatus(id){
-    fetch("https://aihorde.net/api/v2/generate/status/" + id, { signal: ctrl.signal })
-      .then(function(r){ return r.json(); })
-      .then(function(d){
-        var g = d && d.generations && d.generations[0];
-        var url = g && (g.img || g.url);
-        if (!url) return fail("خلص من غير صورة", false);
-        var secs = ((Date.now() - started) / 1000).toFixed(1);
-        stop();
-        showImage(url, "512×512", secs, [
-          provLabel("AI Horde") + " · مفتاح مجهول",
-          "الوقت الكلي: <b>" + fmtWait(Math.round((Date.now() - started) / 1000)) + "</b>",
-          '<span class="small">اللينك مؤقت عندهم — نزّل الصورة لو عايزها</span>'
-        ], null);
-      }).catch(function(err){
-        fail(String(err && err.message ? err.message : err), true);
-      });
-  }
-  fetch("https://aihorde.net/api/v2/generate/async", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "apikey": "0000000000", "Client-Agent": "image-lab:1.0:tomdev920" },
-    body: JSON.stringify({ prompt: prompt, params: { width: 512, height: 512, steps: 20, n: 1 }, nsfw: false, r2: true }),
-    signal: ctrl.signal
-  }).then(function(res){
-    return res.text().then(function(t){ return { res: res, txt: t }; });
-  }).then(function(o){
-    var d = null;
-    try { d = JSON.parse(o.txt); } catch(e){}
-    if (!o.res.ok || !d || !d.id){
-      var msg = (d && (d.message || d.error)) ? String(d.message || d.error) : ("HTTP " + o.res.status);
-      return fail(msg, isCapacity(o.res.status, msg));
-    }
-    showMsg("warn", "<b>دخلت طابور AI Horde.</b><span class=\"small\">ده أبطأ مزوّد عندنا — سيب الصفحة مفتوحة، الصورة بتوصل لوحدها.</span>");
-    pollCheck(d.id, 0);
-  }).catch(function(err){
-    if (err && err.name === "AbortError") return fail("خد أكتر من 40 دقيقة", true);
-    fail(String(err && err.message ? err.message : err), true);
-  });
+ setQuota("AI Horde · طابور طويل", 100, "var(--warn)");
+ var ctrl = new AbortController();
+ var timer = setTimeout(function(){ ctrl.abort(); }, 60 * 60000);
+ var done = false;
+ function stop(){ if (!done){ done = true; clearTimeout(timer); setBusy(false); } }
+ function fail(msg, capacity){
+ stop();
+ if (capacity && failOrNext(p, "AI Horde — " + msg)) return;
+ showMsg("err", " AI Horde مش قادر — " + escapeHtml(String(msg).slice(0, 220)));
+ }
+ function pollCheck(id, tries){
+ if (tries > 400) return fail("خد أكتر من 40 دقيقة", true);
+ fetch("https://aihorde.net/api/v2/generate/check/" + id, { signal: ctrl.signal })
+ .then(function(r){ return r.json(); })
+ .then(function(c){
+ var el = Math.round((Date.now() - started) / 1000);
+ if (c && c.done) return fetchStatus(id);
+ if (c && c.faulted) return fail("الطلب فشل عندهم (faulted)", true);
+ var pos = (c && typeof c.queue_position === "number") ? c.queue_position : null;
+ var wait = (c && typeof c.wait_time === "number") ? c.wait_time : null;
+ showMsg("warn", " AI Horde بيشتغل في طابور — مش معلّق. " +
+ ' ' +
+ (pos !== null ? "مكانك في الطابور: " + pos + " · " : "") +
+ (wait !== null ? "متوقع حوالي " + fmtWait(wait) + " · " : "") +
+ "عدّى " + el + " ثانية. سيب الصفحة مفتوحة وهو هيكمّل لوحده. ");
+ setQuota("في الطابور" + (pos !== null ? ": " + pos : "") + (wait !== null ? " · ~" + fmtWait(wait) : ""), 100, "var(--warn)");
+ setTimeout(function(){ pollCheck(id, tries + 1); }, 6000);
+ }).catch(function(err){
+ if (err && err.name === "AbortError") return fail("خد أكتر من 40 دقيقة", true);
+ fail(String(err && err.message ? err.message : err), true);
+ });
+ }
+ function fetchStatus(id){
+ fetch("https://aihorde.net/api/v2/generate/status/" + id, { signal: ctrl.signal })
+ .then(function(r){ return r.json(); })
+ .then(function(d){
+ var g = d && d.generations && d.generations[0];
+ var url = g && (g.img || g.url);
+ if (!url) return fail("خلص من غير صورة", false);
+ var secs = ((Date.now() - started) / 1000).toFixed(1);
+ stop();
+ showImage(url, "512×512", secs, [
+ provLabel("AI Horde") + " · مفتاح مجهول",
+ "الوقت الكلي: " + fmtWait(Math.round((Date.now() - started) / 1000)) + " ",
+ ' اللينك مؤقت عندهم — نزّل الصورة لو عايزها '
+ ], null);
+ }).catch(function(err){
+ fail(String(err && err.message ? err.message : err), true);
+ });
+ }
+ fetch("https://aihorde.net/api/v2/generate/async", {
+ method: "POST",
+ headers: { "Content-Type": "application/json", "apikey": "0000000000", "Client-Agent": "image-lab:1.0:tomdev920" },
+ body: JSON.stringify({ prompt: prompt, params: { width: 512, height: 512, steps: 20, n: 1 }, nsfw: false, r2: true }),
+ signal: ctrl.signal
+ }).then(function(res){
+ return res.text().then(function(t){ return { res: res, txt: t }; });
+ }).then(function(o){
+ var d = null;
+ try { d = JSON.parse(o.txt); } catch(e){}
+ if (!o.res.ok || !d || !d.id){
+ var msg = (d && (d.message || d.error)) ? String(d.message || d.error) : ("HTTP " + o.res.status);
+ return fail(msg, isCapacity(o.res.status, msg));
+ }
+ showMsg("warn", " دخلت طابور AI Horde. ده أبطأ مزوّد عندنا — سيب الصفحة مفتوحة، الصورة بتوصل لوحدها. ");
+ pollCheck(d.id, 0);
+ }).catch(function(err){
+ if (err && err.name === "AbortError") return fail("خد أكتر من 40 دقيقة", true);
+ fail(String(err && err.message ? err.message : err), true);
+ });
 }
 
 function runPoll(p, prompt, dims, started){
-  setQuota("صورة كل 45 ثانية", 100, "var(--ok)");
-  var seed = Math.floor(Math.random() * 1000000000);
-  var w = dims[0], h = dims[1] || dims[0];
-  var url = p.endpoint + encodeURIComponent(prompt) + "?width=" + w + "&height=" + h + "&seed=" + seed;
+ setQuota("صورة كل 45 ثانية", 100, "var(--ok)");
+ var seed = Math.floor(Math.random() * 1000000000);
+ var w = dims[0], h = dims[1] || dims[0];
+ var url = p.endpoint + encodeURIComponent(prompt) + "?width=" + w + "&height=" + h + "&seed=" + seed;
 
-  fetch(url, { method: "GET" }).then(function(res){
-    if (res.status === 402){
-      var ra = parseFloat(res.headers.get("retry-after"));
-      return res.text().then(function(t){
-        return { kind: "limit", wait: (isNaN(ra) ? 45 : ra), txt: t };
-      });
-    }
-    if (!res.ok){
-      return res.text().then(function(t){ return { kind: "err", status: res.status, txt: t }; });
-    }
-    return res.blob().then(function(b){ return { kind: "ok", blob: b }; });
-  }).then(function(o){
-    var secs = ((Date.now() - started) / 1000).toFixed(1);
-    if (o.kind === "limit"){
-      if (failOrNext(p, "Pollinations — صورة كل 45 ثانية")) return;
-      startCooldown(o.wait, "Pollinations");
-      return;
-    }
-    if (o.kind === "err"){
-      if (isCapacity(o.status, o.txt) && failOrNext(p, "Pollinations — " + String(o.txt).slice(0, 120))) return;
-      showMsg("err", "<b>" + o.status + "</b> — " + escapeHtml(String(o.txt).slice(0, 200)));
-      return;
-    }
-    var fr = new FileReader();
-    fr.onload = function(){
-      showImage(fr.result, w + "x" + h, secs, [
-        provLabel("Pollinations") + " · الموديل: <b>sana</b>",
-        "المقاس: " + w + "×" + h,
-        "البذرة: <b>" + seed + "</b>",
-        "الوقت: " + secs + " ثانية"
-      ], seed);
-    };
-    fr.readAsDataURL(o.blob);
-  }).catch(handleNetErr).then(function(){ setBusy(false); });
+ fetch(url, { method: "GET" }).then(function(res){
+ if (res.status === 402){
+ var ra = parseFloat(res.headers.get("retry-after"));
+ return res.text().then(function(t){
+ return { kind: "limit", wait: (isNaN(ra) ? 45 : ra), txt: t };
+ });
+ }
+ if (!res.ok){
+ return res.text().then(function(t){ return { kind: "err", status: res.status, txt: t }; });
+ }
+ return res.blob().then(function(b){ return { kind: "ok", blob: b }; });
+ }).then(function(o){
+ var secs = ((Date.now() - started) / 1000).toFixed(1);
+ if (o.kind === "limit"){
+ if (failOrNext(p, "Pollinations — صورة كل 45 ثانية")) return;
+ startCooldown(o.wait, "Pollinations");
+ return;
+ }
+ if (o.kind === "err"){
+ if (isCapacity(o.status, o.txt) && failOrNext(p, "Pollinations — " + String(o.txt).slice(0, 120))) return;
+ showMsg("err", " " + o.status + " — " + escapeHtml(String(o.txt).slice(0, 200)));
+ return;
+ }
+ var fr = new FileReader();
+ fr.onload = function(){
+ showImage(fr.result, w + "x" + h, secs, [
+ provLabel("Pollinations") + " · الموديل: sana ",
+ "المقاس: " + w + "×" + h,
+ "البذرة: " + seed + " ",
+ "الوقت: " + secs + " ثانية"
+ ], seed);
+ };
+ fr.readAsDataURL(o.blob);
+ }).catch(handleNetErr).then(function(){ setBusy(false); });
 }
 
 function runOvh(p, prompt, size, started){
-  fetch(p.endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: p.model, prompt: prompt, n: 1, size: size })
-  }).then(function(res){
-    var lim = res.headers.get("ratelimit-limit");
-    var rem = res.headers.get("ratelimit-remaining");
-    var reset = res.headers.get("ratelimit-reset");
-    var ra = res.headers.get("retry-after");
-    var q = { reset: reset !== null ? parseFloat(reset) : null,
-              retry: ra !== null ? parseFloat(ra) : null };
-    if (lim !== null && rem !== null){
-      var L = parseFloat(lim), R = parseFloat(rem);
-      setQuota(R + " من " + L + (R > 0 ? "" : " — خلصت"), L > 0 ? (R / L) * 100 : 0,
-        R > 0 ? "var(--ok)" : "var(--err)");
-    }
-    return res.text().then(function(t){ return { res: res, txt: t, q: q }; });
-  }).then(function(o){
-    var res = o.res, txt = o.txt, q = o.q;
-    var secs = ((Date.now() - started) / 1000).toFixed(1);
-    if (res.status === 429){
-      if (failOrNext(p, "OVH — صورة واحدة لكل IP في السنة")) return;
-      var wait = q.retry !== null ? q.retry : q.reset;
-      showMsg("err",
-        "<b>حصة OVH خلصت على الشبكة اللي إنت عليها.</b>" +
-        "السيرفر ده بيسمح بصورة واحدة لكل IP في السنة." +
-        (wait ? '<span class="small">العداد بيتجدد بعد حوالي <b>' + fmtWait(wait) + "</b> (أول يناير).</span>" : "") +
-        '<span class="small">جرّب Cloudflare أو Pollinations من فوق — دول مش ليهم نفس القيد.</span>');
-      return;
-    }
-    if (!res.ok){
-      var m = "السيرفر رجّع خطأ.";
-      try { var j = JSON.parse(txt); if (j && (j.message || j.error)) m = j.message || j.error; } catch(e){}
-      if (isCapacity(res.status, m) && failOrNext(p, "OVH — " + m)) return;
-      showMsg("err", "<b>" + res.status + "</b> — " + escapeHtml(String(m).slice(0, 300)));
-      return;
-    }
-    var data = null;
-    try { data = JSON.parse(txt); } catch(e){}
-    var b64 = data && data.data && data.data[0] && data.data[0].b64_json;
-    if (!b64){
-      var u = data && data.data && data.data[0] && data.data[0].url;
-      if (u){ showImage(u, size, secs, [provLabel("OVHcloud Kepler") + " · الموديل: <b>stable-diffusion-xl-base-v10</b>", "المقاس: " + size, "الوقت: " + secs + " ثانية"], null); return; }
-      showMsg("err", "الرد وصل بس مفيهوش صورة. شكل الرد اتغيّر — محتاج نظرة.");
-      return;
-    }
-    showImage("data:image/png;base64," + b64, size, secs, [
-      provLabel("OVHcloud Kepler") + " · الموديل: <b>stable-diffusion-xl-base-v10</b>",
-      "المقاس: " + size,
-      "الوقت: " + secs + " ثانية"
-    ], null);
-  }).catch(handleNetErr).then(function(){ setBusy(false); });
+ fetch(p.endpoint, {
+ method: "POST",
+ headers: { "Content-Type": "application/json" },
+ body: JSON.stringify({ model: p.model, prompt: prompt, n: 1, size: size })
+ }).then(function(res){
+ var lim = res.headers.get("ratelimit-limit");
+ var rem = res.headers.get("ratelimit-remaining");
+ var reset = res.headers.get("ratelimit-reset");
+ var ra = res.headers.get("retry-after");
+ var q = { reset: reset !== null ? parseFloat(reset) : null,
+ retry: ra !== null ? parseFloat(ra) : null };
+ if (lim !== null && rem !== null){
+ var L = parseFloat(lim), R = parseFloat(rem);
+ setQuota(R + " من " + L + (R > 0 ? "" : " — خلصت"), L > 0 ? (R / L) * 100 : 0,
+ R > 0 ? "var(--ok)" : "var(--err)");
+ }
+ return res.text().then(function(t){ return { res: res, txt: t, q: q }; });
+ }).then(function(o){
+ var res = o.res, txt = o.txt, q = o.q;
+ var secs = ((Date.now() - started) / 1000).toFixed(1);
+ if (res.status === 429){
+ if (failOrNext(p, "OVH — صورة واحدة لكل IP في السنة")) return;
+ var wait = q.retry !== null ? q.retry : q.reset;
+ showMsg("err",
+ " حصة OVH خلصت على الشبكة اللي إنت عليها. " +
+ "السيرفر ده بيسمح بصورة واحدة لكل IP في السنة." +
+ (wait ? ' العداد بيتجدد بعد حوالي ' + fmtWait(wait) + " (أول يناير). " : "") +
+ ' جرّب Cloudflare أو Pollinations من فوق — دول مش ليهم نفس القيد. ');
+ return;
+ }
+ if (!res.ok){
+ var m = "السيرفر رجّع خطأ.";
+ try { var j = JSON.parse(txt); if (j && (j.message || j.error)) m = j.message || j.error; } catch(e){}
+ if (isCapacity(res.status, m) && failOrNext(p, "OVH — " + m)) return;
+ showMsg("err", " " + res.status + " — " + escapeHtml(String(m).slice(0, 300)));
+ return;
+ }
+ var data = null;
+ try { data = JSON.parse(txt); } catch(e){}
+ var b64 = data && data.data && data.data[0] && data.data[0].b64_json;
+ if (!b64){
+ var u = data && data.data && data.data[0] && data.data[0].url;
+ if (u){ showImage(u, size, secs, [provLabel("OVHcloud Kepler") + " · الموديل: stable-diffusion-xl-base-v10 ", "المقاس: " + size, "الوقت: " + secs + " ثانية"], null); return; }
+ showMsg("err", "الرد وصل بس مفيهوش صورة. شكل الرد اتغيّر — محتاج نظرة.");
+ return;
+ }
+ showImage("data:image/png;base64," + b64, size, secs, [
+ provLabel("OVHcloud Kepler") + " · الموديل: stable-diffusion-xl-base-v10 ",
+ "المقاس: " + size,
+ "الوقت: " + secs + " ثانية"
+ ], null);
+ }).catch(handleNetErr).then(function(){ setBusy(false); });
 }
 
 function fmtWait(sec){
-  if (sec === null || sec === undefined || isNaN(sec)) return "";
-  sec = Math.max(0, Math.round(sec));
-  var d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60);
-  if (d > 0) return d + " يوم و" + h + " ساعة";
-  if (h > 0) return h + " ساعة و" + m + " دقيقة";
-  return m + " دقيقة";
+ if (sec === null || sec === undefined || isNaN(sec)) return "";
+ sec = Math.max(0, Math.round(sec));
+ var d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60);
+ if (d > 0) return d + " يوم و" + h + " ساعة";
+ if (h > 0) return h + " ساعة و" + m + " دقيقة";
+ return m + " دقيقة";
 }
 
 function showImage(src, size, secs, bits, seed){
-  var img = $("shot");
-  img.referrerPolicy = "no-referrer";
-  img.src = src;
-  $("dl").href = src;
-  $("dl").referrerPolicy = "no-referrer";
-  $("dl").download = "image-" + Date.now() + ".jpg";
-  $("result").classList.add("on");
-  lastImage = src;
-  lastSeed = seed;
-  $("seedbtn").classList.toggle("hide", seed === null);
-  try {
-    localStorage.setItem("imagelab.last", JSON.stringify({
-      src: src, prompt: $("prompt").value.trim(), size: size, at: Date.now(), seed: seed, prov: current
-    }));
-    localStorage.setItem("imagelab.prompt", $("prompt").value.trim());
-  } catch(e){}
-  $("meta").innerHTML = bits.join(" · ") + ' · <span id="dims">…</span>';
-  img.onload = function(){
-    var el = $("dims");
-    if (el) el.textContent = "المقاس: " + img.naturalWidth + "×" + img.naturalHeight;
-  };
-  if (img.complete && img.naturalWidth) img.onload();
-  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+ var img = $("shot");
+ img.referrerPolicy = "no-referrer";
+ img.src = src;
+ $("dl").href = src;
+ $("dl").referrerPolicy = "no-referrer";
+ $("dl").download = "image-" + Date.now() + ".jpg";
+ $("result").classList.add("on");
+ lastImage = src;
+ lastSeed = seed;
+ $("seedbtn").classList.toggle("hide", seed === null);
+ try {
+ localStorage.setItem("imagelab.last", JSON.stringify({
+ src: src, prompt: $("prompt").value.trim(), size: size, at: Date.now(), seed: seed, prov: current
+ }));
+ localStorage.setItem("imagelab.prompt", $("prompt").value.trim());
+ } catch(e){}
+ $("meta").innerHTML = bits.join(" · ") + ' · … ';
+ img.onload = function(){
+ var el = $("dims");
+ if (el) el.textContent = "المقاس: " + img.naturalWidth + "×" + img.naturalHeight;
+ };
+ if (img.complete && img.naturalWidth) img.onload();
+ $("result").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function copyPrompt(){
-  var t = $("prompt").value.trim() || lastPrompt;
-  if (!t) return;
-  if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(t);
-  } else {
-    var ta = document.createElement("textarea");
-    ta.value = t; document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); } catch(e){}
-    document.body.removeChild(ta);
-  }
+ var t = $("prompt").value.trim() || lastPrompt;
+ if (!t) return;
+ if (navigator.clipboard && navigator.clipboard.writeText){
+ navigator.clipboard.writeText(t);
+ } else {
+ var ta = document.createElement("textarea");
+ ta.value = t; document.body.appendChild(ta); ta.select();
+ try { document.execCommand("copy"); } catch(e){}
+ document.body.removeChild(ta);
+ }
 }
 
 function escapeHtml(s){
-  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+ return String(s).replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">");
 }
 
 function restore(){
-  try {
-    var raw = localStorage.getItem("imagelab.last");
-    if (raw){
-      var o = JSON.parse(raw);
-      if (o && o.src){
-        $("shot").src = o.src;
-        $("dl").href = o.src;
-        $("result").classList.add("on");
-        var d = new Date(o.at);
-        $("meta").innerHTML = "آخر صورة اتعملت قبل كده — " + d.toLocaleString("ar-EG") +
-          " · المقاس: " + (o.size || "—") + (o.seed ? " · البذرة: " + o.seed : "");
-        if (!$("prompt").value && o.prompt) $("prompt").value = o.prompt;
-        if (o.seed){ $("seedbtn").classList.remove("hide"); lastSeed = o.seed; }
-      }
-    } else {
-      var pr = localStorage.getItem("imagelab.prompt");
-      if (pr) $("prompt").value = pr;
-    }
-  } catch(e){}
+ try {
+ var raw = localStorage.getItem("imagelab.last");
+ if (raw){
+ var o = JSON.parse(raw);
+ if (o && o.src){
+ $("shot").src = o.src;
+ $("dl").href = o.src;
+ $("result").classList.add("on");
+ var d = new Date(o.at);
+ $("meta").innerHTML = "آخر صورة اتعملت قبل كده — " + d.toLocaleString("ar-EG") +
+ " · المقاس: " + (o.size || "—") + (o.seed ? " · البذرة: " + o.seed : "");
+ if (!$("prompt").value && o.prompt) $("prompt").value = o.prompt;
+ if (o.seed){ $("seedbtn").classList.remove("hide"); lastSeed = o.seed; }
+ }
+ } else {
+ var pr = localStorage.getItem("imagelab.prompt");
+ if (pr) $("prompt").value = pr;
+ }
+ } catch(e){}
 }
 
 renderProvs();
 renderChips();
 syncControls();
 restore();
-</script>
-</body>
-</html>
+ 
+ 
+ 
